@@ -32,7 +32,12 @@ METADATA_COLS = [
     "datetime_run_utc", "datetime_utc", "datetime_berlin",
     "point_id", "region", "latitude", "longitude",
 ]
-LOAD_VARIABLES = ("temperature_2m", "wind_speed_10m", "shortwave_radiation", "cloud_cover")
+# Keep the hourly mean for existing consumers and expose instant radiation
+# explicitly for interpolation at the timestamp. Never relabel a mean as instant.
+LOAD_VARIABLES = (
+    "temperature_2m", "wind_speed_10m", "shortwave_radiation", "cloud_cover",
+    "relative_humidity_2m", "precipitation", "shortwave_radiation_instant",
+)
 LOAD_OUTPUT_COLS = METADATA_COLS + list(LOAD_VARIABLES)
 
 
@@ -381,13 +386,34 @@ def fetch_load_weather(
     errors: Literal["raise", "skip"] = "raise",
     checkpoint_path: str | Path | None = None,
 ) -> pd.DataFrame:
-    """Land weather for load: temperature_2m (C), wind_speed_10m (m/s),
-    shortwave_radiation (W/m2, mean over the preceding hour), cloud_cover (%).
+    """Land weather for load, retaining the API's UTC hourly timestamps.
+
+    Instantaneous fields at datetime_utc (HH:00): temperature_2m (C),
+    wind_speed_10m (m/s), cloud_cover (%) and relative_humidity_2m (%).
+    Relative humidity together with temperature describes air saturation;
+    it can be used to derive vapour pressure deficit for evaporation features.
+    It does not by itself describe surface wetness or building heat loss.
+
+    shortwave_radiation is the preceding-hour mean (W/m2), retained for
+    compatibility. shortwave_radiation_instant is the API's instantaneous
+    estimate (W/m2) at datetime_utc; use this field for pointwise PCHIP.
+    Hourly API values may themselves be interpolated from coarser model steps.
+
+    precipitation is total rain + showers + snow in mm of water equivalent
+    over the preceding hour: a value at 12:00 covers 11:00--12:00 UTC.
+    Snow is already included; do not add snowfall (cm) to this field.
+    This accumulation is not a snapshot. Sub-hourly processing must preserve
+    each hourly total (e.g. distribute it uniformly), rather than apply PCHIP
+    directly to the totals as if they were instantaneous samples.
+
+    Timing reference: https://open-meteo.com/en/docs/single-runs-api
 
     Supply the load model's own points, e.g. generate_germany_grid(n_points=20).
     Any positive point count is supported; coordinates are never generated
     implicitly. Dates are inclusive run dates, with the same D+1 Berlin
     calendar and lag buffers as offshore. Only complete, finite runs pass.
+    Existing checkpoints with the old column set must be downloaded again
+    to a new path; the schema guard deliberately rejects incomplete features.
     """
     return fetch_weather_singleruns(
         start_date, end_date, points, LOAD_VARIABLES, cell_selection="land",
