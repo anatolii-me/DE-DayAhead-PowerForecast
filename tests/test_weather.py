@@ -89,6 +89,10 @@ class WeatherTests(unittest.TestCase):
         self.assertEqual(row.wind_speed_10m, 121)
         self.assertEqual(row.shortwave_radiation, 221)
         self.assertEqual(row.cloud_cover, 321)
+        self.assertEqual(row.relative_humidity_2m, 421)
+        self.assertEqual(row.precipitation, 521)
+        self.assertEqual(row.shortwave_radiation_instant, 621)
+        self.assertEqual(row.datetime_utc, pd.Timestamp('2025-05-01T21:00Z'))
         self.assertAlmostEqual(row.longitude, 7.11)
         self.assertAlmostEqual(row.latitude, 50.11)
         with tempfile.TemporaryDirectory() as directory:
@@ -102,6 +106,30 @@ class WeatherTests(unittest.TestCase):
                 self.assertTrue(actual[col].eq(restored[col]).all())
                 restored[col] = restored[col].astype(actual[col].dtype)
             pd.testing.assert_frame_equal(actual, restored, check_exact=True)
+
+    def test_load_rejects_missing_new_features(self):
+        times = pd.date_range('2025-05-01T21:00Z', periods=26, freq='h')
+        for name in ('relative_humidity_2m', 'precipitation', 'shortwave_radiation_instant'):
+            with self.subTest(variable=name):
+                values = [np.ones(26) for _ in weather.LOAD_VARIABLES]
+                values[weather.LOAD_VARIABLES.index(name)][10] = np.nan
+                self.client.weather_api.side_effect = lambda *a, **k: [response(times, values)]
+                with self.assertRaisesRegex(ValueError, 'non-finite'):
+                    weather.fetch_load_weather('2025-05-01', '2025-05-01',
+                                               {1: [8, 51, 'load']})
+
+    def test_load_rejects_legacy_checkpoint(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'legacy.parquet'
+            old_columns = weather.METADATA_COLS + [
+                'temperature_2m', 'wind_speed_10m', 'shortwave_radiation', 'cloud_cover',
+            ]
+            pd.DataFrame(columns=old_columns).to_parquet(path)
+            with self.assertRaisesRegex(ValueError, 'Checkpoint columns'):
+                weather.fetch_load_weather('2025-05-01', '2025-05-01',
+                                           {1: [8, 51, 'load']}, checkpoint_path=path)
+            self.client.weather_api.assert_not_called()
+            self.assertEqual(list(pd.read_parquet(path)), old_columns)
 
     def test_custom_profile_and_overlapping_buffers(self):
         actual = weather.fetch_weather_singleruns('2025-05-01', '2025-05-02',
@@ -213,11 +241,11 @@ class WeatherTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'point responses'):
             weather.fetch_load_weather('2025-05-01', '2025-05-01', points)
         times = pd.date_range('2025-05-01T21:00Z', periods=25, freq='h')
-        self.client.weather_api.side_effect = lambda *a, **k: [response(times, [np.ones(25)] * 4)]
+        self.client.weather_api.side_effect = lambda *a, **k: [response(times, [np.ones(25)] * len(weather.LOAD_VARIABLES))]
         with self.assertRaisesRegex(ValueError, 'hourly weather grid'):
             weather.fetch_load_weather('2025-05-01', '2025-05-01', points)
         times = pd.date_range('2025-05-01T21:00Z', periods=26, freq='h')
-        self.client.weather_api.side_effect = lambda *a, **k: [response(times, [np.full(26, np.nan)] * 4)]
+        self.client.weather_api.side_effect = lambda *a, **k: [response(times, [np.full(26, np.nan)] * len(weather.LOAD_VARIABLES))]
         with self.assertRaisesRegex(ValueError, 'non-finite'):
             weather.fetch_load_weather('2025-05-01', '2025-05-01', points)
 

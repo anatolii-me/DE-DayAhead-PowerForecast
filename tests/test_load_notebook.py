@@ -23,7 +23,7 @@ class LoadNotebookTests(unittest.TestCase):
             self.assertEqual(params['cell_selection'], 'land')
             self.assertEqual(params['hourly'], list(weather.LOAD_VARIABLES))
             times = pd.date_range('2025-03-29T00:00Z', periods=72, freq='h')
-            values = [np.full(72, value, dtype='float32') for value in (12, 5, 300, 40)]
+            values = [np.full(72, value, dtype='float32') for value in (12, 5, 300, 40, 65, 0.8, 350)]
             hourly = Mock()
             hourly.Time.return_value = int(times[0].timestamp())
             hourly.TimeEnd.return_value = int(times[-1].timestamp()) + 3600
@@ -62,6 +62,9 @@ class LoadNotebookTests(unittest.TestCase):
             self.assertEqual(set(actual.point_id), set(points))
             self.assertTrue(actual.temperature_2m.eq(12).all())
             self.assertTrue(actual.shortwave_radiation.eq(300).all())
+            self.assertTrue(actual.relative_humidity_2m.eq(65).all())
+            np.testing.assert_allclose(actual.precipitation, 0.8)
+            self.assertTrue(actual.shortwave_radiation_instant.eq(350).all())
             client.weather_api.assert_called_once()
             saved = pd.read_parquet(Path(directory) / 'load_ECMWF_singleruns_2025-03-29_to_2025-03-29.parquet')
             for col in ['datetime_run_utc', 'datetime_utc', 'datetime_berlin']:
