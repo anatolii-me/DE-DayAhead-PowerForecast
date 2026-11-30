@@ -1,13 +1,13 @@
 {
   "simulation": false,
-  "issue_day": "2026-11-29",
-  "last_updated_utc": "2026-11-29 06:07:52.034415+00:00",
+  "issue_day": "2026-11-30",
+  "last_updated_utc": "2026-11-30 05:07:46.560195+00:00",
   "fitted_at_utc": "2026-11-29 06:07:37.260155+00:00",
-  "latest_actual_utc": "2026-11-29 05:15:00+00:00",
-  "forecast_day": "2026-11-30",
-  "forecast_status": "issued",
-  "fit_mode": "fresh",
-  "model_age_days": 0,
+  "latest_actual_utc": "2026-11-29 22:45:00+00:00",
+  "forecast_day": "2026-12-01",
+  "forecast_status": "weather_unavailable",
+  "fit_mode": null,
+  "model_age_days": null,
   "training_data_status": "complete",
-  "failure_reason": null
+  "failure_reason": "The current ECMWF midnight run is unavailable; retry within the morning window."
 }
