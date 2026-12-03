@@ -1,17 +1,17 @@
 {
   "issue_day": "2026-12-03",
   "forecast_day": "2026-12-04",
-  "started_at_utc": "2026-12-03 05:03:11.517073+00:00",
+  "started_at_utc": "2026-12-03 05:34:14.413633+00:00",
   "retry_minutes": 15,
   "cutoff_local": "11:30 Europe/Berlin",
   "attempts": [
     {
       "source": "ECMWF midnight run",
-      "at_utc": "2026-12-03 05:05:09.146384+00:00",
+      "at_utc": "2026-12-03 05:37:55.484052+00:00",
       "outcome": "ValueError"
     }
   ],
-  "completed_at_utc": "2026-12-03 05:05:09.387184+00:00",
+  "completed_at_utc": "2026-12-03 05:37:55.990932+00:00",
   "simulation": false,
   "source_events": [
     {
