@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -34,7 +35,9 @@ class LoadNotebookTests(unittest.TestCase):
                     for lat, lon in zip(params['latitude'], params['longitude'])]
 
         cells = json.loads(NOTEBOOK.read_text(encoding='utf-8'))['cells']
-        namespace = {'__file__': str(NOTEBOOK), '__name__': '__notebook_test__'}
+        # Jupyter provides display() as a builtin; outside a kernel it is a no-op here.
+        namespace = {'__file__': str(NOTEBOOK), '__name__': '__notebook_test__',
+                     'display': lambda *args, **kwargs: None}
         client = Mock(weather_api=Mock(side_effect=api))
         with tempfile.TemporaryDirectory() as directory, \
              contextlib.redirect_stdout(io.StringIO()), \
@@ -47,12 +50,21 @@ class LoadNotebookTests(unittest.TestCase):
                     continue
                 source = ''.join(cell['source'])
                 if cell.get('id') == 'load-weather-fetch':
-                    namespace.update(START='2025-03-30', END='2025-03-30', RAW_DATA_DIR=Path(directory))
+                    namespace.update(RAW_DATA_DIR=Path(directory))
+                    # One DST delivery day, and keep the patched client: the cell reloads the module.
+                    source = re.sub(r"WEATHER_START = '[^']*'", "WEATHER_START = '2025-03-30'", source)
+                    source = re.sub(r"WEATHER_END = '[^']*'", "WEATHER_END = '2025-03-30'", source)
+                    source = source.replace('weather_module = importlib.reload(weather_module)', '')
                     source = source.replace('FETCH_LOAD_WEATHER = False', 'FETCH_LOAD_WEATHER = True')
                 exec(compile(source, f'{NOTEBOOK}:cell{index}', 'exec'), namespace)
+                if cell.get('id') == 'load-weather-fetch':
+                    # Later cells analyse the frozen research files in data/, not this export.
+                    break
 
-            self.assertIn('weighted_holiday', namespace['df'])
-            self.assertTrue(namespace['df'].weighted_holiday.between(0, 1 + 1e-12).all())
+            calendar = namespace['df_calendar']
+            for column in ('holiday_index', 'school_holiday_index', 'bridge_day_index'):
+                self.assertIn(column, calendar)
+                self.assertTrue(calendar[column].between(0, 1 + 1e-12).all())
             points = namespace['load_points']
             self.assertEqual(len(points), 20)
             self.assertTrue(all(len(coords) == 3 for coords in points.values()))
@@ -66,12 +78,12 @@ class LoadNotebookTests(unittest.TestCase):
             np.testing.assert_allclose(actual.precipitation, 0.8)
             self.assertTrue(actual.shortwave_radiation_instant.eq(350).all())
             client.weather_api.assert_called_once()
-            saved = pd.read_parquet(Path(directory) / 'load_ECMWF_singleruns_2025-03-29_to_2025-03-29.parquet')
+            saved = pd.read_parquet(Path(directory) / 'load_ECMWF_singleruns_w_humidity_prec_radinst_2025-03-29_to_2025-03-30.parquet')
             for col in ['datetime_run_utc', 'datetime_utc', 'datetime_berlin']:
                 self.assertEqual(str(saved[col].dt.tz), str(actual[col].dt.tz))
                 saved[col] = saved[col].astype(actual[col].dtype)
             pd.testing.assert_frame_equal(actual, saved, check_exact=True)
-            coordinates = pd.read_json(Path(directory) / 'load_ECMWF_singleruns_2025-03-29_to_2025-03-29_points.json', orient='table')
+            coordinates = pd.read_json(Path(directory) / 'load_ECMWF_singleruns_w_humidity_prec_radinst_2025-03-29_to_2025-03-30_points.json', orient='table')
             self.assertEqual(coordinates.index.tolist(), list(points))
             np.testing.assert_allclose(coordinates[['longitude', 'latitude']],
                                        [coords[:2] for coords in points.values()])
