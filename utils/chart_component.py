@@ -1,0 +1,101 @@
+"""Plotly chart that pans on drag and never scrolls past the forecast history.
+
+``st.plotly_chart`` cannot run custom JavaScript, and Plotly's own
+``minallowed``/``maxallowed`` shrink the visible window when a drag hits a
+limit. This small Streamlit component draws the same figure with the
+plotly.js bundled in the ``plotly`` package and, after each pan or zoom,
+slides the window back inside ``layout.meta.x_bounds`` while keeping its width.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import tempfile
+from pathlib import Path
+
+import plotly
+import plotly.graph_objects as go
+import streamlit.components.v1 as components
+
+_HTML = """<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  #chart { width: 100%; }
+</style>
+<script src="plotly.min.js"></script>
+</head>
+<body>
+<div id="chart"></div>
+<script>
+// Minimal Streamlit component protocol, no build step needed.
+function send(type, data) {
+  window.parent.postMessage(Object.assign({isStreamlitMessage: true, type: type}, data), "*");
+}
+const chart = document.getElementById("chart");
+let bounds = null;
+let clamping = false;
+
+// Slide the visible window back inside the history without changing its width.
+function keepInside() {
+  if (!bounds || clamping || !chart._fullLayout) return;
+  const axis = chart._fullLayout.xaxis;
+  const low = axis.r2l(bounds[0]);
+  const high = axis.r2l(bounds[1]);
+  let [start, end] = axis.range.map(axis.r2l);
+  const width = end - start;
+  if (width >= high - low) { start = low; end = high; }
+  else if (start < low) { start = low; end = low + width; }
+  else if (end > high) { end = high; start = high - width; }
+  else return;
+  clamping = true;
+  Plotly.relayout(chart, {"xaxis.range": [axis.l2r(start), axis.l2r(end)]})
+    .then(() => { clamping = false; });
+}
+
+window.addEventListener("message", (event) => {
+  if (event.data.type !== "streamlit:render") return;
+  const args = event.data.args;
+  const figure = JSON.parse(args.figure);
+  bounds = (figure.layout.meta || {}).x_bounds || null;
+  figure.layout.font = Object.assign({family: '"Source Sans 3", "Source Sans Pro", sans-serif'},
+                                     figure.layout.font || {});
+  const firstDraw = !chart._fullLayout;
+  Plotly.react(chart, figure.data, figure.layout, JSON.parse(args.config)).then(() => {
+    if (firstDraw) chart.on("plotly_relayout", keepInside);
+    send("streamlit:setFrameHeight", {height: figure.layout.height || 500});
+  });
+});
+send("streamlit:componentReady", {apiVersion: 1});
+</script>
+</body>
+</html>
+"""
+
+
+def _build_component():
+    # The component folder lives outside the repository so plotly.min.js does
+    # not have to be committed; it is copied from the installed plotly package.
+    folder = Path(tempfile.gettempdir()) / f"forecast_chart_{plotly.__version__}"
+    folder.mkdir(exist_ok=True)
+    (folder / "index.html").write_text(_HTML, encoding="utf-8")
+    bundle = Path(plotly.__file__).parent / "package_data" / "plotly.min.js"
+    target = folder / "plotly.min.js"
+    if not target.exists() or target.stat().st_size != bundle.stat().st_size:
+        shutil.copyfile(bundle, target)
+    return components.declare_component("forecast_chart", path=str(folder))
+
+
+_component = _build_component()
+
+
+def forecast_chart(figure: go.Figure, *, key: str, config: dict | None = None) -> None:
+    """Draw ``figure`` with drag-to-pan, wheel zoom and history limits."""
+    config = {"displaylogo": False, "displayModeBar": False, "scrollZoom": True,
+              "responsive": True, **(config or {})}
+    _component(figure=figure.to_json(), config=json.dumps(config), key=key, default=None)

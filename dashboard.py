@@ -20,6 +20,7 @@ from utils.offshore.dashboard import (
 )
 
 from utils.load import dashboard as load_dashboard
+from utils.chart_component import forecast_chart
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 SIMULATION_ROOT = os.getenv("OFFSHORE_SIMULATION_ROOT")
@@ -352,8 +353,7 @@ def render_offshore(copy: dict, dark: bool, german: bool) -> None:
         figure = build_forecast_figure(
             predictions, dark_mode=dark, labels=copy["offshore"], forward=forward,
         )
-        st.plotly_chart(figure, width="stretch",
-                        config={"displaylogo": False, "displayModeBar": False, "scrollZoom": True})
+        forecast_chart(figure, key="offshore-chart")
         st.caption(copy["offshore"]["chart_help"])
         st.subheader(copy["offshore"]["metrics_title"])
         st.markdown(metric_table(metrics, copy), unsafe_allow_html=True)
@@ -395,8 +395,7 @@ def render_load(copy: dict, dark: bool, german: bool) -> None:
         st.subheader(text["chart_title"])
         figure = build_forecast_figure(predictions, dark_mode=dark, labels=text, forward=forward,
                                        y_rangemode="normal")
-        st.plotly_chart(figure, width="stretch", key="load-chart",
-                        config={"displaylogo": False, "displayModeBar": False, "scrollZoom": True})
+        forecast_chart(figure, key="load-chart")
         st.caption(text["chart_help"])
         st.subheader(text["metrics_title"])
         st.markdown(metric_table(metrics, copy, metric_order=load_dashboard.METRIC_ORDER,

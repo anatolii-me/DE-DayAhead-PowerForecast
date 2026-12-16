@@ -590,18 +590,48 @@ def build_forecast_figure(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor=surface,
         font={"color": foreground},
-        dragmode="zoom",
+        # Dragging pans through history; the mouse wheel (scrollZoom) zooms.
+        dragmode="pan",
         showlegend=True,
+    )
+    # Quick-range buttons replace the old full-history range slider. Every
+    # button ends at the last delivery period, wherever the user has panned.
+    first = local_time[0]
+    window_ends = end.strftime("%Y-%m-%d %H:%M:%S")
+
+    def window(start_at: pd.Timestamp) -> list[str]:
+        return [max(start_at, first).strftime("%Y-%m-%d %H:%M:%S"), window_ends]
+
+    range_buttons = [
+        (labels.get("chart_range_week", "1W"), window(end - pd.DateOffset(days=7))),
+        (labels.get("chart_range_month", "1M"), window(end - pd.DateOffset(months=1))),
+        (labels.get("chart_range_quarter", "3M"), window(end - pd.DateOffset(months=3))),
+        (labels.get("chart_range_all", "All"), window(first)),
+    ]
+    figure.update_layout(
+        updatemenus=[{
+            "type": "buttons", "direction": "right", "showactive": False,
+            "x": 1, "xanchor": "right", "y": 1.02, "yanchor": "bottom", "pad": {"t": 0, "r": 0},
+            "bgcolor": surface, "bordercolor": grid, "borderwidth": 1,
+            "font": {"color": foreground, "size": 12},
+            "buttons": [{"label": label, "method": "relayout", "args": [{"xaxis.range": span}]}
+                        for label, span in range_buttons],
+        }],
+        # The chart component keeps panning and zooming inside these limits.
+        meta={"x_bounds": window(first)},
+        uirevision="forecast-chart",
     )
     figure.update_xaxes(
         title=None,
         range=[start, end],
-        rangeslider={"visible": True, "thickness": 0.08, "bgcolor": surface, "bordercolor": grid},
+        rangeslider={"visible": False},
         showgrid=True,
         gridcolor=grid,
         tickfont={"color": foreground},
     )
     figure.update_yaxes(
+        # Keep the vertical scale fixed so dragging only moves along time.
+        fixedrange=True,
         title=labels.get("chart_y_axis", "Generation (MW)"), rangemode=y_rangemode,
         tickformat=",.0f", gridcolor=grid,
         tickfont={"color": foreground}, title_font={"color": foreground},
