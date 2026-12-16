@@ -492,6 +492,7 @@ def build_forecast_figure(
     labels: dict[str, str] | None = None,
     forward: pd.DataFrame | None = None,
     y_rangemode: str = "tozero",
+    shaded_periods: list[tuple[pd.Timestamp, pd.Timestamp, str]] | None = None,
 ) -> go.Figure:
     """Show one chronological forecast series and one observed generation series."""
     if predictions.empty:
@@ -556,6 +557,15 @@ def build_forecast_figure(
             showarrow=False, xanchor="right", yanchor="top", xshift=-7, yshift=-5,
             font={"size": 12, "color": foreground},
         )
+    for rank, (x0, x1, name) in enumerate(shaded_periods or (), start=5):
+        # A labelled background band, e.g. days used during model development.
+        band = "#2C3A36" if dark_mode else "#ECEFED"
+        figure.add_vrect(x0=x0, x1=x1, fillcolor=band, opacity=1, line_width=0, layer="below")
+        figure.add_trace(go.Scatter(
+            x=[None], y=[None], mode="markers", name=name, legendrank=rank,
+            marker={"symbol": "square", "size": 12, "color": band, "line": {"color": grid, "width": 1}},
+            hoverinfo="skip", showlegend=True,
+        ))
     figure.add_trace(
         go.Scatter(
             x=local_time,

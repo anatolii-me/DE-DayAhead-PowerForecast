@@ -18,6 +18,9 @@ PUBLIC = Path("dashboard_data/load")
 HISTORY_LOAD = Path("data/raw_data/load_model/load_actual_2024-03-14_to_2026-11-17.parquet")
 METRIC_ORDER = ["MAE (MW)", "RMSE (MW)", "MAPE", "R²", "Skill score", "P90 error (MW)"]
 WINDOW_ORDER = ["Last year", "All history"]
+# Days before the untouched holdout were used for feature selection and tuning.
+# They are shown on the chart, but excluded from the published metrics.
+DEVELOPMENT = "development"
 
 
 def _index(frame: pd.DataFrame) -> pd.DataFrame:
@@ -139,7 +142,20 @@ def period_metrics(frame: pd.DataFrame) -> dict:
     }
 
 
+def development_period(frame: pd.DataFrame):
+    """(start, end) in Berlin time of the development days, or None."""
+    if "provenance" not in frame:
+        return None
+    rows = frame.index[frame.provenance.eq(DEVELOPMENT).to_numpy()]
+    if rows.empty:
+        return None
+    return (rows.min().tz_convert(BERLIN_TIMEZONE),
+            (rows.max() + pd.Timedelta(minutes=15)).tz_convert(BERLIN_TIMEZONE))
+
+
 def metric_windows(frame: pd.DataFrame) -> pd.DataFrame:
+    if "provenance" in frame:
+        frame = frame.loc[~frame.provenance.eq(DEVELOPMENT).to_numpy()]
     days = frame.index.tz_convert(BERLIN_TIMEZONE).normalize()
     scored_days = days[(frame.actual_mw.notna() & frame.prediction_mw.notna()).to_numpy()]
     latest = scored_days.max() if len(scored_days) else days.max()

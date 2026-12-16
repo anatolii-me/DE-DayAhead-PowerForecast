@@ -393,8 +393,10 @@ def render_load(copy: dict, dark: bool, german: bool) -> None:
         )
         st.markdown(f"<p class='dash-note'>{html.escape(text['accuracy_note'])}</p>", unsafe_allow_html=True)
         st.subheader(text["chart_title"])
-        figure = build_forecast_figure(predictions, dark_mode=dark, labels=text, forward=forward,
-                                       y_rangemode="normal")
+        development = load_dashboard.development_period(predictions)
+        figure = build_forecast_figure(
+            predictions, dark_mode=dark, labels=text, forward=forward, y_rangemode="normal",
+            shaded_periods=[(*development, text["chart_development_band"])] if development else None)
         forecast_chart(figure, key="load-chart")
         st.caption(text["chart_help"])
         st.subheader(text["metrics_title"])
@@ -402,6 +404,8 @@ def render_load(copy: dict, dark: bool, german: bool) -> None:
                                  copy_keys=LOAD_METRIC_COPY_KEYS, metric_copy=copy["load_metrics"],
                                  formatter=load_dashboard.format_metric), unsafe_allow_html=True)
         st.caption(text["metrics_note"])
+        if development:
+            st.caption(text["development_note"])
         st.markdown(f"<div class='disclaimer'>{html.escape(text['disclaimer'])}</div>", unsafe_allow_html=True)
 
 

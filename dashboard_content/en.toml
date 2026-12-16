@@ -50,6 +50,8 @@ metrics_note = "Last year means the latest 365 local delivery days; all history 
 disclaimer = "This is a weather-driven generation forecast. It does not explicitly model curtailment, individual wind-farm outages or maintenance, grid congestion, transmission constraints, or other operational interventions. Observed output can therefore diverge from the forecast, especially when such conditions occur."
 
 [load]
+chart_development_band = "Development period"
+development_note = "Grey band (19 March 2025 – 14 May 2026): development period. Each of these days was still forecast by a model that never saw it (the same rolling 365-day refit), but these days were used to select the features and tune the hyperparameters, so their errors are optimistic. They are shown for context only and are excluded from all metrics above."
 accuracy_prefix = "The load model reaches"
 accuracy_suffix = "accuracy over the last year"
 accuracy_note = "Defined here as 100% minus MAPE (mean absolute percentage error) over the latest 365 delivery days with forecasts. Until a full year is available, the figure covers all scored days since 15 May 2026. It is a simple summary, not a guarantee for any single forecast."
@@ -65,7 +67,7 @@ chart_range_latest = "Latest"
 chart_forecast_hover = "Forecast"
 chart_help = "Drag to move through the history, scroll to zoom, or pick a range with the buttons above the chart. Double-click to return to the last three days. Times are Europe/Berlin; load is the ENTSO-E actual total load of DE-LU in MW."
 metrics_title = "Performance at a glance"
-metrics_note = "History starts on 15 May 2026: until 17 November 2026 it is the untouched final holdout of the research notebooks, afterwards the daily production forecasts (days missing at deployment were fitted retrospectively with the same protocol). Skill score compares the model with a weekly persistence baseline."
+metrics_note = "Metrics start on 15 May 2026: until 17 November 2026 it is the untouched final holdout of the research notebooks, afterwards the daily production forecasts (days missing at deployment were fitted retrospectively with the same protocol). Skill score compares the model with a weekly persistence baseline."
 disclaimer = "This forecast is driven by calendar features and an ECMWF weather forecast at 20 locations across Germany. It does not explicitly model industrial demand shocks, strikes, large outages or other unusual events, so observed load can diverge from the forecast on such days."
 
 [load_metrics]

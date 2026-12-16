@@ -49,6 +49,8 @@ metrics_note = "Letztes Jahr umfasst die letzten 365 lokalen Liefertage; die ges
 disclaimer = "Diese Prognose basiert auf Wettervorhersagen. Abregelungen, Ausfälle oder Wartung einzelner Windparks, Netzengpässe, Übertragungsbeschränkungen und andere betriebliche Eingriffe werden nicht ausdrücklich modelliert. Unter solchen Bedingungen kann die tatsächliche Erzeugung deutlich von der Prognose abweichen."
 
 [load]
+chart_development_band = "Entwicklungszeitraum"
+development_note = "Grauer Bereich (19. März 2025 – 14. Mai 2026): Entwicklungszeitraum. Auch diese Tage wurden von einem Modell prognostiziert, das sie nicht gesehen hat (dasselbe tägliche 365-Tage-Refit), sie dienten aber zur Auswahl der Merkmale und zur Abstimmung der Hyperparameter. Ihre Fehler sind daher optimistisch. Sie werden nur zur Einordnung gezeigt und fließen in keine der obigen Kennzahlen ein."
 accuracy_prefix = "Das Lastmodell erreicht"
 accuracy_suffix = "Genauigkeit im letzten Jahr"
 accuracy_note = "Hier definiert als 100 % minus MAPE (mittlerer absoluter prozentualer Fehler) über die letzten 365 Liefertage mit Prognose. Bis ein volles Jahr vorliegt, umfasst der Wert alle bewerteten Tage seit dem 15. Mai 2026. Dieser Prozentwert ist eine vereinfachte Kennzahl und keine Garantie für einzelne Prognosen."
@@ -64,7 +66,7 @@ chart_range_latest = "Aktuell"
 chart_forecast_hover = "Prognose"
 chart_help = "Ziehen verschiebt die Ansicht durch die Historie, das Mausrad zoomt, die Schaltflächen über dem Diagramm springen zu festen Zeiträumen. Doppelklick führt zu den letzten drei Tagen zurück. Zeiten in Europe/Berlin; die Last ist die tatsächliche Gesamtlast von DE-LU laut ENTSO-E in MW."
 metrics_title = "Modellgüte im Überblick"
-metrics_note = "Die Historie beginnt am 15. Mai 2026: bis zum 17. November 2026 ist sie der unberührte finale Holdout der Forschungsnotebooks, danach folgen die täglichen Produktionsprognosen (beim Start fehlende Tage wurden nachträglich mit demselben Protokoll berechnet). Der Skill Score vergleicht das Modell mit einer Wochen-Baseline."
+metrics_note = "Die Kennzahlen beginnen am 15. Mai 2026: bis zum 17. November 2026 ist sie der unberührte finale Holdout der Forschungsnotebooks, danach folgen die täglichen Produktionsprognosen (beim Start fehlende Tage wurden nachträglich mit demselben Protokoll berechnet). Der Skill Score vergleicht das Modell mit einer Wochen-Baseline."
 disclaimer = "Diese Prognose basiert auf Kalendermerkmalen und einer ECMWF-Wettervorhersage für 20 Orte in Deutschland. Nachfrageschocks der Industrie, Streiks, große Ausfälle oder andere außergewöhnliche Ereignisse werden nicht ausdrücklich modelliert; an solchen Tagen kann die tatsächliche Last deutlich abweichen."
 
 [load_metrics]
