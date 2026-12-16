@@ -73,7 +73,8 @@ jobs:
           ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
           MODEL: ${{ matrix.model }}
           PATHS: ${{ matrix.paths }}
-        run: bash .github/scripts/commit_model_artifacts.sh "chore: update $MODEL forecast and source cache"
+        run: |
+          bash .github/scripts/commit_model_artifacts.sh "chore: update $MODEL forecast and source cache"
       - name: Extend historical scores after publishing
         if: success() && steps.due.outputs.run == 'true'
         env:
