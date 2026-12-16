@@ -20,7 +20,11 @@ BERLIN_TIMEZONE = "Europe/Berlin"
 MODEL_LABEL = "XGBoost HPO (L1)"
 
 METRIC_ORDER = ["nMAE", "nRMSE", "R²", "Skill score", "MAE (MW)", "P90 error (MW)"]
-WINDOW_ORDER = ["Last year", "All history"]
+WINDOW_ORDER = ["Last year", "All history", "Clean holdout"]
+# First delivery day never used for feature, model or hyperparameter decisions
+# (frozen_selection.json: development_end = 2026-05-14). Earlier days were
+# still forecast out of sample, but they informed the model selection.
+CLEAN_HOLDOUT_START = pd.Timestamp("2026-05-15")
 
 
 class DashboardDataError(RuntimeError):
@@ -443,7 +447,7 @@ def calculate_period_metrics(predictions: pd.DataFrame) -> dict[str, float | int
 
 
 def metric_windows(predictions: pd.DataFrame) -> pd.DataFrame:
-    """Return metrics for the last year and all evaluated history."""
+    """Return metrics for the last year, all history and the clean holdout."""
     if predictions.empty:
         raise DashboardDataError("The dashboard cannot calculate metrics from an empty frame.")
     # Use full local delivery dates, including 92/100 intervals on DST dates.
@@ -453,6 +457,7 @@ def metric_windows(predictions: pd.DataFrame) -> pd.DataFrame:
     windows: dict[str, pd.DataFrame] = {
         "Last year": predictions.loc[local_days >= latest_day - pd.DateOffset(days=364)],
         "All history": predictions,
+        "Clean holdout": predictions.loc[local_days >= CLEAN_HOLDOUT_START.tz_localize(BERLIN_TIMEZONE)],
     }
     records = []
     for window, frame in windows.items():
@@ -485,6 +490,13 @@ def format_metric(metric: str, value: float | None) -> str:
     if metric.endswith("(MW)"):
         return f"{float(value):,.0f} MW"
     return f"{float(value):.3f}"
+
+
+def development_band(predictions: pd.DataFrame) -> tuple[pd.Timestamp, pd.Timestamp] | None:
+    """Berlin-time span of the shown days that precede the clean holdout."""
+    start = predictions.index.min().tz_convert(BERLIN_TIMEZONE)
+    end = CLEAN_HOLDOUT_START.tz_localize(BERLIN_TIMEZONE)
+    return (start, end) if start < end else None
 
 
 def build_forecast_figure(

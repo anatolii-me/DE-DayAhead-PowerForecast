@@ -12,14 +12,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from utils.offshore.dashboard import BERLIN_TIMEZONE, DashboardDataError, week_ago_index
+from utils.offshore.dashboard import (
+    BERLIN_TIMEZONE, CLEAN_HOLDOUT_START, WINDOW_ORDER, DashboardDataError, development_band, week_ago_index,
+)
 
 PUBLIC = Path("dashboard_data/load")
 HISTORY_LOAD = Path("data/raw_data/load_model/load_actual_2024-03-14_to_2026-11-17.parquet")
 METRIC_ORDER = ["MAE (MW)", "RMSE (MW)", "MAPE", "R²", "Skill score", "P90 error (MW)"]
-WINDOW_ORDER = ["Last year", "All history"]
-# Days before the untouched holdout were used for feature selection and tuning.
-# They are shown on the chart, but excluded from the published metrics.
+# Days before the clean holdout were used for feature selection and tuning.
 DEVELOPMENT = "development"
 
 
@@ -143,23 +143,16 @@ def period_metrics(frame: pd.DataFrame) -> dict:
 
 
 def development_period(frame: pd.DataFrame):
-    """(start, end) in Berlin time of the development days, or None."""
-    if "provenance" not in frame:
-        return None
-    rows = frame.index[frame.provenance.eq(DEVELOPMENT).to_numpy()]
-    if rows.empty:
-        return None
-    return (rows.min().tz_convert(BERLIN_TIMEZONE),
-            (rows.max() + pd.Timedelta(minutes=15)).tz_convert(BERLIN_TIMEZONE))
+    """(start, end) in Berlin time of the shown days before the clean holdout."""
+    return development_band(frame.dropna(subset=["prediction_mw"]))
 
 
 def metric_windows(frame: pd.DataFrame) -> pd.DataFrame:
-    if "provenance" in frame:
-        frame = frame.loc[~frame.provenance.eq(DEVELOPMENT).to_numpy()]
     days = frame.index.tz_convert(BERLIN_TIMEZONE).normalize()
     scored_days = days[(frame.actual_mw.notna() & frame.prediction_mw.notna()).to_numpy()]
     latest = scored_days.max() if len(scored_days) else days.max()
-    windows = {"Last year": frame.loc[days >= latest - pd.DateOffset(days=364)], "All history": frame}
+    windows = {"Last year": frame.loc[days >= latest - pd.DateOffset(days=364)], "All history": frame,
+               "Clean holdout": frame.loc[days >= CLEAN_HOLDOUT_START.tz_localize(BERLIN_TIMEZONE)]}
     records = []
     for window, part in windows.items():
         metrics = period_metrics(part)

@@ -15,7 +15,7 @@ import streamlit as st
 
 from utils.offshore.dashboard import (
     DashboardDataError, DashboardPaths, METRIC_ORDER, WINDOW_ORDER,
-    BERLIN_TIMEZONE, build_forecast_figure, format_metric,
+    BERLIN_TIMEZONE, build_forecast_figure, development_band, format_metric,
     load_dashboard_predictions, load_forward_predictions, metric_windows,
 )
 
@@ -241,6 +241,7 @@ def metric_table(metrics: pd.DataFrame, copy: dict, *, metric_order=METRIC_ORDER
     window_labels = {
         "Last year": copy["windows"]["last_year"],
         "All history": copy["windows"]["all_history"],
+        "Clean holdout": copy["windows"]["clean_holdout"],
     }
     columns = "".join(
         f"<th scope='col'>{html.escape(window_labels[window])}</th>"
@@ -350,14 +351,18 @@ def render_offshore(copy: dict, dark: bool, german: bool) -> None:
         st.markdown(f"<p class='dash-note'>{html.escape(copy['offshore']['accuracy_note'])}</p>",
                     unsafe_allow_html=True)
         st.subheader(copy["offshore"]["chart_title"])
+        development = development_band(predictions)
         figure = build_forecast_figure(
             predictions, dark_mode=dark, labels=copy["offshore"], forward=forward,
+            shaded_periods=[(*development, copy["offshore"]["chart_development_band"])] if development else None,
         )
         forecast_chart(figure, key="offshore-chart")
         st.caption(copy["offshore"]["chart_help"])
         st.subheader(copy["offshore"]["metrics_title"])
         st.markdown(metric_table(metrics, copy), unsafe_allow_html=True)
         st.caption(copy["offshore"]["metrics_note"])
+        if development:
+            st.caption(copy["offshore"]["development_note"])
         st.markdown(f"<div class='disclaimer'>{html.escape(copy['offshore']['disclaimer'])}</div>",
                     unsafe_allow_html=True)
 

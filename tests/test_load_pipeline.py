@@ -209,13 +209,15 @@ class PipelineTest(unittest.TestCase):
 
 
 class DevelopmentPeriodTest(unittest.TestCase):
-    def test_development_days_are_shown_but_not_scored(self):
+    def test_development_days_are_excluded_from_clean_holdout(self):
         from utils.load.seed_history import seed
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for path in (data.PUBLIC / "predictions.parquet", data.HISTORY_LOAD):
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / path, root / path)
+            history = pd.read_parquet(root / data.PUBLIC / "predictions.parquet")
+            history.loc[history.provenance.ne("development")].to_parquet(root / data.PUBLIC / "predictions.parquet")
             index = delivery_grid("2026-05-13").append(delivery_grid("2026-05-14"))
             dev = pd.DataFrame({"prediction": 1.0, "actual": 2.0}, index=index)  # absurdly bad on purpose
             dev.to_parquet(root / "dev.parquet")
@@ -225,7 +227,9 @@ class DevelopmentPeriodTest(unittest.TestCase):
             self.assertEqual(start, pd.Timestamp("2026-05-13", tz=TZ))
             self.assertEqual(end, pd.Timestamp("2026-05-15", tz=TZ))
             metrics = load_dashboard.metric_windows(frame).set_index(["window", "metric"]).value
-            self.assertLess(metrics[("All history", "MAE (MW)")], 2000)  # dev rows excluded
+            # The absurd development rows count in All history, never in the clean holdout.
+            self.assertGreater(metrics[("All history", "MAE (MW)")], metrics[("Clean holdout", "MAE (MW)")] + 300)
+            self.assertLess(metrics[("Clean holdout", "MAE (MW)")], 1500)
             seed(root, root / "dev.parquet")  # idempotent: existing rows win
             history = pd.read_parquet(root / data.PUBLIC / "predictions.parquet")
             self.assertFalse(history.target_time.duplicated().any())

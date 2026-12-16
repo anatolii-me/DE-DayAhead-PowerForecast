@@ -145,7 +145,7 @@ class OffshoreDashboardTests(unittest.TestCase):
             self.assertAlmostEqual(predictions.actual_mw.iloc[-1], actual[-1] * 12_000)
 
             windows = metric_windows(predictions)
-            self.assertEqual(len(windows), 12)
+            self.assertEqual(len(windows), 18)  # 6 metrics x 3 windows
             self.assertNotIn("colour_score", windows.columns)
             figure = build_forecast_figure(predictions)
             self.assertEqual(len(figure.data), 2)

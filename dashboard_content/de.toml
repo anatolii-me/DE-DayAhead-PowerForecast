@@ -28,6 +28,8 @@ prices = "Day-Ahead-Preise"
 coming_soon = "In Entwicklung. Dieser Tab füllt sich, sobald das Modell live geht."
 
 [offshore]
+development_note = "Grauer Bereich (bis 14. Mai 2026): Entwicklungszeitraum. Auch diese Tage wurden von einem Modell prognostiziert, das nur auf früheren Daten trainiert wurde; sie dienten aber zur Wahl der Merkmale, des Trainingsfensters, des Modells und der Hyperparameter, daher sind ihre Fehler optimistisch. Der saubere Holdout umfasst nur Tage ab dem 15. Mai 2026, die keine Modellierungsentscheidung beeinflusst haben."
+chart_development_band = "Entwicklungszeitraum"
 accuracy_prefix = "Das Offshore-Windmodell erreicht"
 accuracy_suffix = "Genauigkeit im letzten Jahr"
 accuracy_note = "Hier definiert als 100 % minus nMAE über die letzten 365 Liefertage. nMAE ist der mittlere absolute Fehler des Kapazitätsfaktors; dieser Prozentwert ist eine vereinfachte Kennzahl und keine Garantie für einzelne Prognosen."
@@ -50,10 +52,10 @@ disclaimer = "Diese Prognose basiert auf Wettervorhersagen. Abregelungen, Ausfä
 
 [load]
 chart_development_band = "Entwicklungszeitraum"
-development_note = "Grauer Bereich (19. März 2025 – 14. Mai 2026): Entwicklungszeitraum. Auch diese Tage wurden von einem Modell prognostiziert, das sie nicht gesehen hat (dasselbe tägliche 365-Tage-Refit), sie dienten aber zur Auswahl der Merkmale und zur Abstimmung der Hyperparameter. Ihre Fehler sind daher optimistisch. Sie werden nur zur Einordnung gezeigt und fließen in keine der obigen Kennzahlen ein."
+development_note = "Grauer Bereich (19. März 2025 – 14. Mai 2026): Entwicklungszeitraum. Auch diese Tage wurden von einem Modell prognostiziert, das sie nicht gesehen hat (dasselbe tägliche 365-Tage-Refit), sie dienten aber zur Auswahl der Merkmale und zur Abstimmung der Hyperparameter, daher sind ihre Fehler optimistisch. Sie zählen zu „Letztes Jahr“ und „Gesamte Historie“; der saubere Holdout umfasst nur Tage ab dem 15. Mai 2026, die keine Modellierungsentscheidung beeinflusst haben."
 accuracy_prefix = "Das Lastmodell erreicht"
 accuracy_suffix = "Genauigkeit im letzten Jahr"
-accuracy_note = "Hier definiert als 100 % minus MAPE (mittlerer absoluter prozentualer Fehler) über die letzten 365 Liefertage mit Prognose. Bis ein volles Jahr vorliegt, umfasst der Wert alle bewerteten Tage seit dem 15. Mai 2026. Dieser Prozentwert ist eine vereinfachte Kennzahl und keine Garantie für einzelne Prognosen."
+accuracy_note = "Hier definiert als 100 % minus MAPE (mittlerer absoluter prozentualer Fehler) über die letzten 365 Liefertage, einschließlich eines Teils des Entwicklungszeitraums. Die Spalte „Sauberer Holdout“ zeigt die Fehler auf Tagen, die nie zur Entwicklung genutzt wurden. Dieser Prozentwert ist eine vereinfachte Kennzahl und keine Garantie für einzelne Prognosen."
 chart_title = "Netzlast · Day-Ahead-Prognose und Ist-Werte"
 chart_y_axis = "Last (MW)"
 chart_actual = "Ist"
@@ -66,7 +68,7 @@ chart_range_latest = "Aktuell"
 chart_forecast_hover = "Prognose"
 chart_help = "Ziehen verschiebt die Ansicht durch die Historie, das Mausrad zoomt, die Schaltflächen über dem Diagramm springen zu festen Zeiträumen. Doppelklick führt zu den letzten drei Tagen zurück. Zeiten in Europe/Berlin; die Last ist die tatsächliche Gesamtlast von DE-LU laut ENTSO-E in MW."
 metrics_title = "Modellgüte im Überblick"
-metrics_note = "Die Kennzahlen beginnen am 15. Mai 2026: bis zum 17. November 2026 ist sie der unberührte finale Holdout der Forschungsnotebooks, danach folgen die täglichen Produktionsprognosen (beim Start fehlende Tage wurden nachträglich mit demselben Protokoll berechnet). Der Skill Score vergleicht das Modell mit einer Wochen-Baseline."
+metrics_note = "Vom 15. Mai bis 17. November 2026 ist die Historie der unberührte finale Holdout der Forschungsnotebooks, danach folgen die täglichen Produktionsprognosen (beim Start fehlende Tage wurden nachträglich mit demselben Protokoll berechnet). Der Skill Score vergleicht das Modell mit einer Wochen-Baseline."
 disclaimer = "Diese Prognose basiert auf Kalendermerkmalen und einer ECMWF-Wettervorhersage für 20 Orte in Deutschland. Nachfrageschocks der Industrie, Streiks, große Ausfälle oder andere außergewöhnliche Ereignisse werden nicht ausdrücklich modelliert; an solchen Tagen kann die tatsächliche Last deutlich abweichen."
 
 [load_metrics]
@@ -98,6 +100,7 @@ p90_mw = "P90-Fehler (MW)"
 p90_mw_help = "90. Perzentil des absoluten Fehlers in MW. In neun von zehn bewerteten 15-Minuten-Intervallen liegt der Fehler höchstens bei diesem Wert. Niedriger ist besser."
 
 [windows]
+clean_holdout = "Sauberer Holdout"
 last_year = "Letztes Jahr"
 all_history = "Gesamte Historie"
 
