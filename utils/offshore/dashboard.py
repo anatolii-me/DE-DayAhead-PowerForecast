@@ -505,8 +505,9 @@ def build_forecast_figure(
         prediction_mw = forward.prediction_mw.reindex(timeline).combine_first(prediction_mw)
     local_time = timeline.tz_convert(BERLIN_TIMEZONE)
     last_day = latest_time.tz_convert(BERLIN_TIMEZONE).normalize()
-    start = last_day - pd.DateOffset(days=6)
+    # The default view is the last three days: D−1, D and the day before.
     end = last_day + pd.DateOffset(days=1)
+    start = end - pd.DateOffset(days=3)
     foreground = "#F3F7F6" if dark_mode else "#1B2524"
     grid = "#263A33" if dark_mode else "#B8C8C0"
     surface = "#182422" if dark_mode else "#FFFFFF"
@@ -590,18 +591,53 @@ def build_forecast_figure(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor=surface,
         font={"color": foreground},
-        dragmode="zoom",
+        # Dragging pans through history; the mouse wheel (scrollZoom) zooms.
+        dragmode="pan",
         showlegend=True,
+    )
+    # Quick-range buttons replace the old full-history range slider. Every
+    # button ends at the last delivery period, wherever the user has panned.
+    first = local_time[0]
+    window_ends = end.strftime("%Y-%m-%d %H:%M:%S")
+
+    def window(start_at: pd.Timestamp) -> list[str]:
+        return [max(start_at, first).strftime("%Y-%m-%d %H:%M:%S"), window_ends]
+
+    range_buttons = [
+        (labels.get("chart_range_3d", "3D"), window(end - pd.DateOffset(days=3))),
+        (labels.get("chart_range_week", "1W"), window(end - pd.DateOffset(days=7))),
+        (labels.get("chart_range_2w", "2W"), window(end - pd.DateOffset(days=14))),
+        (labels.get("chart_range_month", "1M"), window(end - pd.DateOffset(months=1))),
+    ]
+    figure.update_layout(
+        updatemenus=[{
+            "type": "buttons", "direction": "right", "showactive": False,
+            "x": 1, "xanchor": "right", "y": 1.02, "yanchor": "bottom", "pad": {"t": 0, "r": 0},
+            "bgcolor": surface, "bordercolor": grid, "borderwidth": 1,
+            "font": {"color": foreground, "size": 12},
+            "buttons": [{"label": label, "method": "relayout", "args": [{"xaxis.range": span}]}
+                        for label, span in range_buttons]
+            # The chart component moves the current view back to day D on this
+            # button without changing the zoom level.
+            + [{"label": labels.get("chart_range_latest", "Latest"), "method": "skip",
+                "args": [], "name": "latest"}],
+        }],
+        # The chart component keeps panning and zooming inside these limits
+        # and shows between one day and about one month at once.
+        meta={"x_bounds": window(first), "x_min_days": 1, "x_max_days": 31},
+        uirevision="forecast-chart",
     )
     figure.update_xaxes(
         title=None,
         range=[start, end],
-        rangeslider={"visible": True, "thickness": 0.08, "bgcolor": surface, "bordercolor": grid},
+        rangeslider={"visible": False},
         showgrid=True,
         gridcolor=grid,
         tickfont={"color": foreground},
     )
     figure.update_yaxes(
+        # Keep the vertical scale fixed so dragging only moves along time.
+        fixedrange=True,
         title=labels.get("chart_y_axis", "Generation (MW)"), rangemode=y_rangemode,
         tickformat=",.0f", gridcolor=grid,
         tickfont={"color": foreground}, title_font={"color": foreground},

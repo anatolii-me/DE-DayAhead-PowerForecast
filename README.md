@@ -1,6 +1,6 @@
 # Day-Ahead Power and Price Forecasting for the DE-LU Bidding Zone
 
-A day-ahead forecasting project for the Germany–Luxembourg (DE-LU) electricity bidding zone. The project starts with offshore wind generation and will extend to solar, onshore wind, electricity load, and day-ahead prices. Forecasts are shown at 15-minute resolution.
+A day-ahead forecasting project for the Germany–Luxembourg (DE-LU) electricity bidding zone. Offshore wind generation and electricity load are forecast daily; solar, onshore wind and day-ahead prices come next. Forecasts are shown at 15-minute resolution.
 
 **[Explore the dashboard](https://de-dayahead-powerforecast.streamlit.app/)**
 
@@ -13,8 +13,13 @@ The first deployed model forecasts offshore wind generation with XGBoost. The fi
 | Offshore wind | **0.0643** | **0.0902** | **0.8433** |
 | Solar generation | In development | In development | In development |
 | Onshore wind | In development | In development | In development |
-| Electricity load | In development | In development | In development |
 | Day-ahead prices | In development | In development | In development |
+
+The load model is also an XGBoost model, driven by calendar features and an ECMWF forecast at 20 land points across Germany. It is scored in MW on its untouched final holdout from 15 May to 17 November 2026 (17,956 evaluated 15-minute intervals):
+
+| Forecast | MAE ↓ | MAPE ↓ | R² ↑ |
+| --- | ---: | ---: | ---: |
+| Electricity load | **1,396 MW** | **2.76%** | **0.9515** |
 
 The offshore model predicts **capacity factor**: generation divided by installed capacity.  This lets it learn the relationship between weather and output while the wind fleet grows. The dashboard converts the forecast back to MW using the installed capacity for each delivery interval. The same approach is planned for subsequent generation models.
 
@@ -109,8 +114,8 @@ Use Python 3.13 and install the requirements for the task:
 | Load data preparation and weather grid | `requirements-load.txt` | `notebooks/research_load_model/1_data_preparation.ipynb` |
 | Full research environment | `requirements.txt` | All research notebooks and tests |
 
-The load notebook currently prepares calendar features and geographic weather
-inputs; load-model training and evaluation are not implemented yet. Its download
+The load research notebooks cover data preparation, calendar and weather
+feature selection, hyperparameter optimization and the final holdout. Notebook 1's download
 cell is opt-in (`FETCH_LOAD_WEATHER = True`). A uniform geographic grid does not
 apply consumption weights to weather features.
 
@@ -179,7 +184,7 @@ and uploads the sandbox with dashboard screenshots as an artifact.
 | Offshore wind | Complete | Complete | Complete | Complete; daily forecast available |
 | Solar generation | Planned | Planned | Planned | Planned |
 | Onshore wind | Planned | Planned | Planned | Planned |
-| Electricity load | Planned | Planned | Planned | Planned |
+| Electricity load | Complete | Complete | Complete | Complete; daily forecast available |
 | Day-ahead prices | Planned | Planned | Planned | Planned |
 
 The price model is the final stage. Its planned target is the DE-LU day-ahead wholesale price in EUR/MWh. When generation and load forecasts become its inputs during training, they will need predictions made **out of sample** for each training period.
