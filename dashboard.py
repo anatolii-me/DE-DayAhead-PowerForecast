@@ -37,7 +37,7 @@ LOAD_METRIC_COPY_KEYS = {
 }
 # Add, remove or reorder forecast sub-tabs here. The matching labels live in
 # dashboard_content/en.toml and de.toml under [forecasting].
-FORECAST_TAB_KEYS = ("offshore", "onshore", "solar", "load", "prices")
+FORECAST_TAB_KEYS = ("load", "offshore", "onshore", "solar", "prices")
 
 
 def read_toml(path: Path) -> dict:

@@ -25,13 +25,14 @@ try:
         browser = playwright.chromium.launch()
         page = browser.new_page(viewport={"width": 1280, "height": 1000}, device_scale_factor=1.5)
         page.goto("http://127.0.0.1:8599", wait_until="networkidle")
-        page.get_by_text("Offshore wind generation · day-ahead forecast vs actual").wait_for(timeout=120000)
-        time.sleep(4)
-        page.screenshot(path=str(out / "offshore.png"), full_page=True)
-        page.get_by_role("tab", name="Load", exact=True).click()
+        # Load is the first forecast tab, so it is visible right after the page opens.
         page.get_by_text("Electricity load · day-ahead forecast vs actual").wait_for(timeout=120000)
         time.sleep(4)
         page.screenshot(path=str(out / "load.png"), full_page=True)
+        page.get_by_role("tab", name="Offshore Wind Generation", exact=True).click()
+        page.get_by_text("Offshore wind generation · day-ahead forecast vs actual").wait_for(timeout=120000)
+        time.sleep(4)
+        page.screenshot(path=str(out / "offshore.png"), full_page=True)
         browser.close()
     print(f"Screenshots saved to {out}")
 finally:
