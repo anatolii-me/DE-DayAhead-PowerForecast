@@ -58,6 +58,23 @@ function keepInside() {
     .then(() => { clamping = false; });
 }
 
+let pending = null;
+
+// Draw only while the frame is visible: a chart drawn inside a hidden tab
+// measures its legend text as zero width and the entries overlap.
+function draw() {
+  if (!pending || document.body.clientWidth === 0) return;
+  const {figure, config} = pending;
+  pending = null;
+  const firstDraw = !chart._fullLayout;
+  // Wait for the web font for the same reason.
+  document.fonts.ready.then(() => Plotly.react(chart, figure.data, figure.layout, config)).then(() => {
+    if (firstDraw) chart.on("plotly_relayout", keepInside);
+    send("streamlit:setFrameHeight", {height: figure.layout.height || 500});
+  });
+}
+new ResizeObserver(draw).observe(document.body);
+
 window.addEventListener("message", (event) => {
   if (event.data.type !== "streamlit:render") return;
   const args = event.data.args;
@@ -65,11 +82,10 @@ window.addEventListener("message", (event) => {
   bounds = (figure.layout.meta || {}).x_bounds || null;
   figure.layout.font = Object.assign({family: '"Source Sans 3", "Source Sans Pro", sans-serif'},
                                      figure.layout.font || {});
-  const firstDraw = !chart._fullLayout;
-  Plotly.react(chart, figure.data, figure.layout, JSON.parse(args.config)).then(() => {
-    if (firstDraw) chart.on("plotly_relayout", keepInside);
-    send("streamlit:setFrameHeight", {height: figure.layout.height || 500});
-  });
+  pending = {figure: figure, config: JSON.parse(args.config)};
+  // Reserve the height before the first draw so the page does not jump.
+  send("streamlit:setFrameHeight", {height: figure.layout.height || 500});
+  draw();
 });
 send("streamlit:componentReady", {apiVersion: 1});
 </script>

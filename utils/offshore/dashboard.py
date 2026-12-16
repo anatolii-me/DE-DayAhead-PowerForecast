@@ -505,8 +505,9 @@ def build_forecast_figure(
         prediction_mw = forward.prediction_mw.reindex(timeline).combine_first(prediction_mw)
     local_time = timeline.tz_convert(BERLIN_TIMEZONE)
     last_day = latest_time.tz_convert(BERLIN_TIMEZONE).normalize()
-    start = last_day - pd.DateOffset(days=6)
+    # The default view is the last three days: D−1, D and the day before.
     end = last_day + pd.DateOffset(days=1)
+    start = end - pd.DateOffset(days=3)
     foreground = "#F3F7F6" if dark_mode else "#1B2524"
     grid = "#263A33" if dark_mode else "#B8C8C0"
     surface = "#182422" if dark_mode else "#FFFFFF"
@@ -603,10 +604,10 @@ def build_forecast_figure(
         return [max(start_at, first).strftime("%Y-%m-%d %H:%M:%S"), window_ends]
 
     range_buttons = [
+        (labels.get("chart_range_3d", "3D"), window(end - pd.DateOffset(days=3))),
         (labels.get("chart_range_week", "1W"), window(end - pd.DateOffset(days=7))),
+        (labels.get("chart_range_2w", "2W"), window(end - pd.DateOffset(days=14))),
         (labels.get("chart_range_month", "1M"), window(end - pd.DateOffset(months=1))),
-        (labels.get("chart_range_quarter", "3M"), window(end - pd.DateOffset(months=3))),
-        (labels.get("chart_range_all", "All"), window(first)),
     ]
     figure.update_layout(
         updatemenus=[{
