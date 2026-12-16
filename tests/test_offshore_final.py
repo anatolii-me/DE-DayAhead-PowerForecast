@@ -18,10 +18,10 @@ SELECTION_DIR = ROOT / 'results/offshore_joint_loss_hpo/c550de332f450772dce8/sel
 class PipelineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.original = pd.read_parquet(ROOT / 'data/datasets/offshore_dataset_15m_interpolated_14_points_proxy_2024-03-14_to_2026-06-11.parquet')
+        cls.original = pd.read_parquet(ROOT / 'data/datasets/offshore/offshore_dataset_15m_interpolated_14_points_proxy_2024-03-14_to_2026-06-11.parquet')
         cls.selection = json.loads((SELECTION_DIR / 'frozen_selection.json').read_text())
         cls.features = cls.selection['fit_protocol']['features']
-        cls.raw = pd.read_parquet(ROOT / 'data/raw_data/offshore_ECMWF_singleruns_only_2025-01-01_to_2026-01-01.parquet')
+        cls.raw = pd.read_parquet(ROOT / 'data/raw_data/offshore/offshore_ECMWF_singleruns_only_2025-01-01_to_2026-01-01.parquet')
 
     def test_dst_grids(self):
         self.assertEqual(len(data.grid('2025-03-30')), 92)
@@ -172,7 +172,7 @@ class PipelineTests(unittest.TestCase):
     def test_source_outage_preserves_seed_data(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            raw_dir = root / 'data/raw_data'
+            raw_dir = root / 'data/raw_data/offshore'
             raw_dir.mkdir(parents=True)
             generation = pd.DataFrame({'gen_wind_off_act': [1000.0]}, index=[pd.Timestamp('2026-06-11', tz='UTC')])
             data.save_parquet(generation, raw_dir / 'gen_act_per_type_2024-03-13_to_2026-06-11.parquet')

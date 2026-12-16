@@ -146,8 +146,8 @@ class OperationsTests(unittest.TestCase):
             (source / "dashboard_data").mkdir()
             (source / "dashboard_data/status.json").write_text("{}")
             (source / "dashboard_data/value.txt").write_text("original")
-            files = ["data/raw_data/gen_act_per_type_2024-03-13_to_2026-06-11.parquet",
-                     "data/raw_data/wind_offshore_installed_capacity_2024-01-01_to_2026-07-01.parquet"]
+            files = ["data/raw_data/offshore/gen_act_per_type_2024-03-13_to_2026-06-11.parquet",
+                     "data/raw_data/offshore/wind_offshore_installed_capacity_2024-01-01_to_2026-07-01.parquet"]
             from utils.offshore.daily import ORIGINAL
             for name in [str(ORIGINAL), *files]:
                 path = source / name

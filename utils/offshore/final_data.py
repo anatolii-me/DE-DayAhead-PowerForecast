@@ -173,10 +173,10 @@ def refresh_sources(root, end_day=None, update=True, revision_days=7, max_reques
     generation_path = cache / 'generation.parquet'
     capacity_path = cache / 'capacity.parquet'
     generation = pd.read_parquet(generation_path if generation_path.exists() else
-        root / 'data/raw_data/gen_act_per_type_2024-03-13_to_2026-06-11.parquet')[['gen_wind_off_act']]
+        root / 'data/raw_data/offshore/gen_act_per_type_2024-03-13_to_2026-06-11.parquet')[['gen_wind_off_act']]
     generation.index = pd.to_datetime(generation.index, utc=True)
     capacity = pd.read_parquet(capacity_path if capacity_path.exists() else
-        root / 'data/raw_data/wind_offshore_installed_capacity_2024-01-01_to_2026-07-01.parquet')
+        root / 'data/raw_data/offshore/wind_offshore_installed_capacity_2024-01-01_to_2026-07-01.parquet')
     capacity.dt_utc = pd.to_datetime(capacity.dt_utc, utc=True)
     if update:
         try:
@@ -250,7 +250,7 @@ def refresh_sources(root, end_day=None, update=True, revision_days=7, max_reques
         time.sleep(0.3)
     # Existing raw files already contain some runs after the first holdout.
     raw_parts = []
-    for path in sorted((root / 'data/raw_data').glob('offshore_ECMWF_singleruns_only_*.parquet')):
+    for path in sorted((root / 'data/raw_data/offshore').glob('offshore_ECMWF_singleruns_only_*.parquet')):
         part = pd.read_parquet(path)
         part = part.loc[pd.to_datetime(part.datetime_run_utc, utc=True) >=
                         (FIRST_NEW_DAY - pd.Timedelta(days=1)).tz_localize('UTC')]

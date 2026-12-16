@@ -26,9 +26,9 @@ def prepare(source: Path, destination: Path) -> None:
     shutil.copytree(source / "dashboard_data", destination / "dashboard_data",
                     ignore=shutil.ignore_patterns("features", "run_logs", "pending_predictions.parquet", "display_actuals.parquet",
                                                   "day_ahead_predictions.parquet", "status.json"))
-    files = [source / ORIGINAL, * (source / "data/raw_data").glob("offshore_ECMWF_singleruns_only_*.parquet"),
-             source / "data/raw_data/gen_act_per_type_2024-03-13_to_2026-06-11.parquet",
-             source / "data/raw_data/wind_offshore_installed_capacity_2024-01-01_to_2026-07-01.parquet"]
+    files = [source / ORIGINAL, * (source / "data/raw_data/offshore").glob("offshore_ECMWF_singleruns_only_*.parquet"),
+             source / "data/raw_data/offshore/gen_act_per_type_2024-03-13_to_2026-06-11.parquet",
+             source / "data/raw_data/offshore/wind_offshore_installed_capacity_2024-01-01_to_2026-07-01.parquet"]
     for path in files:
         target = destination / path.relative_to(source)
         target.parent.mkdir(parents=True, exist_ok=True)

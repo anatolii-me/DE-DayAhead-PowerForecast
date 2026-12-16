@@ -51,6 +51,6 @@
   "max_missing_train_days": 3,
   "max_capacity_age_days": 62,
   "source_version_note": "Current revisions; exact historical publication times are unknown.",
-  "dataset_path": "data\\datasets\\offshore_cf_15m_ecmwf14p_engineered_2024-03-15_to_2026-10-12.parquet",
-  "coverage_path": "data\\datasets\\offshore_cf_15m_ecmwf14p_engineered_2024-03-15_to_2026-10-12_daily_coverage.parquet"
+  "dataset_path": "data\\datasets\\offshore\\offshore_cf_15m_ecmwf14p_engineered_2024-03-15_to_2026-10-12.parquet",
+  "coverage_path": "data\\datasets\\offshore\\offshore_cf_15m_ecmwf14p_engineered_2024-03-15_to_2026-10-12_daily_coverage.parquet"
 }

@@ -20,7 +20,7 @@ from utils.offshore.final_data import (
 
 PUBLIC = Path("dashboard_data")
 ORIGINAL = Path(
-    "data/datasets/offshore_dataset_15m_interpolated_14_points_proxy_2024-03-14_to_2026-06-11.parquet"
+    "data/datasets/offshore/offshore_dataset_15m_interpolated_14_points_proxy_2024-03-14_to_2026-06-11.parquet"
 )
 RETRY_MINUTES = 15
 CUTOFF_HOUR = 11

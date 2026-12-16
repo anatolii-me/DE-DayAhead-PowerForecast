@@ -38,7 +38,7 @@ class OffshoreDashboardTests(unittest.TestCase):
     def test_dataset_selection_uses_latest_covered_target(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
-            dataset_dir = base / "data" / "datasets"
+            dataset_dir = base / "data" / "datasets" / "offshore"
             dataset_dir.mkdir(parents=True)
             older = dataset_dir / "offshore_cf_15m_ecmwf14p_engineered_2024-01-01_to_2026-01-10.parquet"
             newer = base / "dashboard_data" / "actual_dataset.parquet"

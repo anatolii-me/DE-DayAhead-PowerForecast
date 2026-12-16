@@ -44,7 +44,7 @@ class DashboardPaths:
         latest_default = public / "latest_predictions.parquet"
         forward_default = public / "day_ahead_predictions.parquet"
         dataset_candidates = [
-            path for path in (project_root / "data/datasets").glob(
+            path for path in (project_root / "data/datasets/offshore").glob(
                 "offshore_cf_15m_ecmwf14p_engineered_*_to_*.parquet"
             )
             if not path.stem.endswith("_daily_coverage")
