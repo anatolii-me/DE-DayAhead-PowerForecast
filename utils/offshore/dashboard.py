@@ -616,10 +616,15 @@ def build_forecast_figure(
             "bgcolor": surface, "bordercolor": grid, "borderwidth": 1,
             "font": {"color": foreground, "size": 12},
             "buttons": [{"label": label, "method": "relayout", "args": [{"xaxis.range": span}]}
-                        for label, span in range_buttons],
+                        for label, span in range_buttons]
+            # The chart component moves the current view back to day D on this
+            # button without changing the zoom level.
+            + [{"label": labels.get("chart_range_latest", "Latest"), "method": "skip",
+                "args": [], "name": "latest"}],
         }],
-        # The chart component keeps panning and zooming inside these limits.
-        meta={"x_bounds": window(first)},
+        # The chart component keeps panning and zooming inside these limits
+        # and never shows more than about one month at once.
+        meta={"x_bounds": window(first), "x_max_days": 31},
         uirevision="forecast-chart",
     )
     figure.update_xaxes(

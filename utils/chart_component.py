@@ -39,20 +39,37 @@ function send(type, data) {
 }
 const chart = document.getElementById("chart");
 let bounds = null;
+let maxWidth = Infinity;
+
+// "Latest" button: jump back to day D and keep the current zoom level.
+function showLatest() {
+  if (!bounds) return;
+  const axis = chart._fullLayout.xaxis;
+  const [start, end] = axis.range.map(axis.r2l);
+  const high = axis.r2l(bounds[1]);
+  Plotly.relayout(chart, {"xaxis.range": [axis.l2r(high - (end - start)), bounds[1]]});
+}
 let clamping = false;
 
-// Slide the visible window back inside the history without changing its width.
+// Slide the visible window back inside the history without changing its width,
+// and stop zooming out at the maximum span.
 function keepInside() {
   if (!bounds || clamping || !chart._fullLayout) return;
   const axis = chart._fullLayout.xaxis;
   const low = axis.r2l(bounds[0]);
   const high = axis.r2l(bounds[1]);
-  let [start, end] = axis.range.map(axis.r2l);
+  const [oldStart, oldEnd] = axis.range.map(axis.r2l);
+  let start = oldStart, end = oldEnd;
+  if (end - start > maxWidth) {
+    const centre = (start + end) / 2;
+    start = centre - maxWidth / 2;
+    end = centre + maxWidth / 2;
+  }
   const width = end - start;
   if (width >= high - low) { start = low; end = high; }
   else if (start < low) { start = low; end = low + width; }
   else if (end > high) { end = high; start = high - width; }
-  else return;
+  if (start === oldStart && end === oldEnd) return;
   clamping = true;
   Plotly.relayout(chart, {"xaxis.range": [axis.l2r(start), axis.l2r(end)]})
     .then(() => { clamping = false; });
@@ -69,7 +86,12 @@ function draw() {
   const firstDraw = !chart._fullLayout;
   // Wait for the web font for the same reason.
   document.fonts.ready.then(() => Plotly.react(chart, figure.data, figure.layout, config)).then(() => {
-    if (firstDraw) chart.on("plotly_relayout", keepInside);
+    if (firstDraw) {
+      chart.on("plotly_relayout", keepInside);
+      chart.on("plotly_buttonclicked", (event) => {
+        if (event.button.name === "latest") showLatest();
+      });
+    }
     send("streamlit:setFrameHeight", {height: figure.layout.height || 500});
   });
 }
@@ -79,7 +101,9 @@ window.addEventListener("message", (event) => {
   if (event.data.type !== "streamlit:render") return;
   const args = event.data.args;
   const figure = JSON.parse(args.figure);
-  bounds = (figure.layout.meta || {}).x_bounds || null;
+  const meta = figure.layout.meta || {};
+  bounds = meta.x_bounds || null;
+  maxWidth = meta.x_max_days ? meta.x_max_days * 86400000 : Infinity;
   figure.layout.font = Object.assign({family: '"Source Sans 3", "Source Sans Pro", sans-serif'},
                                      figure.layout.font || {});
   pending = {figure: figure, config: JSON.parse(args.config)};
