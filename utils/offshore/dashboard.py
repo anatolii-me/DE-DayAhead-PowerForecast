@@ -623,8 +623,8 @@ def build_forecast_figure(
                 "args": [], "name": "latest"}],
         }],
         # The chart component keeps panning and zooming inside these limits
-        # and never shows more than about one month at once.
-        meta={"x_bounds": window(first), "x_max_days": 31},
+        # and shows between one day and about one month at once.
+        meta={"x_bounds": window(first), "x_min_days": 1, "x_max_days": 31},
         uirevision="forecast-chart",
     )
     figure.update_xaxes(

@@ -3,8 +3,8 @@
 ``st.plotly_chart`` cannot run custom JavaScript, and Plotly's own
 ``minallowed``/``maxallowed`` shrink the visible window when a drag hits a
 limit. This small Streamlit component draws the same figure with the
-plotly.js bundled in the ``plotly`` package and, after each pan or zoom,
-slides the window back inside ``layout.meta.x_bounds`` while keeping its width.
+plotly.js bundled in the ``plotly`` package and handles drag and wheel itself so the view stops hard at ``layout.meta.x_bounds``
+and between one day and ``layout.meta.x_max_days`` of zoom.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ _HTML = """<!DOCTYPE html>
 <style>
   html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
   #chart { width: 100%; }
+  #chart .nsewdrag { cursor: grab !important; }
 </style>
 <script src="plotly.min.js"></script>
 </head>
@@ -38,41 +39,94 @@ function send(type, data) {
   window.parent.postMessage(Object.assign({isStreamlitMessage: true, type: type}, data), "*");
 }
 const chart = document.getElementById("chart");
-let bounds = null;
-let maxWidth = Infinity;
+const DAY = 86400000;
+let bounds = null;          // [first forecast, end of delivery day D] as axis strings
+let minWidth = DAY;         // closest zoom: one day
+let maxWidth = Infinity;    // widest zoom, from layout.meta.x_max_days
+let homeRange = null;       // the default view, restored on double-click
+
+// Plotly's own pan and zoom only check limits after the gesture ends, so the
+// chart jumps back. Here every drag and wheel step is limited before it is
+// drawn: the view simply stops at the edges and at the zoom limits.
+function limits() {
+  const axis = chart._fullLayout.xaxis;
+  return {axis: axis, low: axis.r2l(bounds[0]), high: axis.r2l(bounds[1])};
+}
+
+let queued = null;
+function setView(start, end) {
+  const {axis, low, high} = limits();
+  let width = Math.min(Math.max(end - start, minWidth), maxWidth, high - low);
+  start = Math.min(Math.max(start, low), high - width);
+  // Draw at most once per frame while the mouse moves.
+  const first = queued === null;
+  queued = [axis.l2r(start), axis.l2r(start + width)];
+  if (first) requestAnimationFrame(() => {
+    const range = queued;
+    queued = null;
+    Plotly.relayout(chart, {"xaxis.range": range});
+  });
+}
+
+function currentView() {
+  const axis = chart._fullLayout.xaxis;
+  return axis.range.map(axis.r2l);
+}
 
 // "Latest" button: jump back to day D and keep the current zoom level.
 function showLatest() {
-  if (!bounds) return;
-  const axis = chart._fullLayout.xaxis;
-  const [start, end] = axis.range.map(axis.r2l);
-  const high = axis.r2l(bounds[1]);
-  Plotly.relayout(chart, {"xaxis.range": [axis.l2r(high - (end - start)), bounds[1]]});
+  const [start, end] = currentView();
+  const {high} = limits();
+  setView(high - (end - start), high);
 }
-let clamping = false;
 
-// Slide the visible window back inside the history without changing its width,
-// and stop zooming out at the maximum span.
-function keepInside() {
-  if (!bounds || clamping || !chart._fullLayout) return;
-  const axis = chart._fullLayout.xaxis;
-  const low = axis.r2l(bounds[0]);
-  const high = axis.r2l(bounds[1]);
-  const [oldStart, oldEnd] = axis.range.map(axis.r2l);
-  let start = oldStart, end = oldEnd;
-  if (end - start > maxWidth) {
-    const centre = (start + end) / 2;
-    start = centre - maxWidth / 2;
-    end = centre + maxWidth / 2;
-  }
-  const width = end - start;
-  if (width >= high - low) { start = low; end = high; }
-  else if (start < low) { start = low; end = low + width; }
-  else if (end > high) { end = high; start = high - width; }
-  if (start === oldStart && end === oldEnd) return;
-  clamping = true;
-  Plotly.relayout(chart, {"xaxis.range": [axis.l2r(start), axis.l2r(end)]})
-    .then(() => { clamping = false; });
+// Position of a mouse event on the time axis, or null outside the plot area.
+function pointerTime(event) {
+  const size = chart._fullLayout._size;
+  const box = chart.getBoundingClientRect();
+  const x = event.clientX - box.left - size.l;
+  const y = event.clientY - box.top - size.t;
+  if (x < 0 || x > size.w || y < 0 || y > size.h) return null;
+  const [start, end] = currentView();
+  return {x: x, time: start + (end - start) * x / size.w};
+}
+
+function attachControls() {
+  let drag = null;
+  chart.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || !bounds || !pointerTime(event)) return;
+    drag = {x: event.clientX, view: currentView()};
+    chart.setPointerCapture(event.pointerId);
+    chart.style.cursor = "grabbing";
+  });
+  chart.addEventListener("pointermove", (event) => {
+    if (!drag) return;
+    const [start, end] = drag.view;
+    const shift = (event.clientX - drag.x) * (end - start) / chart._fullLayout._size.w;
+    setView(start - shift, end - shift);
+  });
+  const stop = () => { drag = null; chart.style.cursor = ""; };
+  chart.addEventListener("pointerup", stop);
+  chart.addEventListener("pointercancel", stop);
+  chart.addEventListener("wheel", (event) => {
+    const point = bounds && pointerTime(event);
+    if (!point) return;
+    event.preventDefault();
+    const [start, end] = currentView();
+    const width = Math.min(Math.max((end - start) * Math.exp(event.deltaY * 0.0015), minWidth),
+                           maxWidth);
+    // Keep the time under the cursor in place while zooming.
+    const newStart = point.time - (point.time - start) * width / (end - start);
+    setView(newStart, newStart + width);
+  }, {passive: false});
+  chart.addEventListener("dblclick", (event) => {
+    if (!homeRange || !pointerTime(event)) return;
+    const axis = chart._fullLayout.xaxis;
+    setView(axis.r2l(homeRange[0]), axis.r2l(homeRange[1]));
+  });
+  chart.on("plotly_buttonclicked", (event) => {
+    if (event.button.name === "latest") showLatest();
+  });
 }
 
 let pending = null;
@@ -86,12 +140,7 @@ function draw() {
   const firstDraw = !chart._fullLayout;
   // Wait for the web font for the same reason.
   document.fonts.ready.then(() => Plotly.react(chart, figure.data, figure.layout, config)).then(() => {
-    if (firstDraw) {
-      chart.on("plotly_relayout", keepInside);
-      chart.on("plotly_buttonclicked", (event) => {
-        if (event.button.name === "latest") showLatest();
-      });
-    }
+    if (firstDraw) attachControls();
     send("streamlit:setFrameHeight", {height: figure.layout.height || 500});
   });
 }
@@ -103,10 +152,15 @@ window.addEventListener("message", (event) => {
   const figure = JSON.parse(args.figure);
   const meta = figure.layout.meta || {};
   bounds = meta.x_bounds || null;
-  maxWidth = meta.x_max_days ? meta.x_max_days * 86400000 : Infinity;
+  maxWidth = meta.x_max_days ? meta.x_max_days * DAY : Infinity;
+  minWidth = (meta.x_min_days || 1) * DAY;
+  homeRange = figure.layout.xaxis.range;
+  // Panning and zooming are handled above, not by Plotly.
+  figure.layout.dragmode = false;
   figure.layout.font = Object.assign({family: '"Source Sans 3", "Source Sans Pro", sans-serif'},
                                      figure.layout.font || {});
-  pending = {figure: figure, config: JSON.parse(args.config)};
+  const config = Object.assign(JSON.parse(args.config), {scrollZoom: false, doubleClick: false});
+  pending = {figure: figure, config: config};
   // Reserve the height before the first draw so the page does not jump.
   send("streamlit:setFrameHeight", {height: figure.layout.height || 500});
   draw();
