@@ -112,7 +112,7 @@ Use Python 3.13 and install the requirements for the task:
 | Offshore daily forecasting and evaluation | `requirements-offshore-final.txt` | `python -m utils.offshore.daily` |
 | Load daily forecasting | `requirements-load-final.txt` | `python -m utils.load.daily` |
 | Load data preparation and weather grid | `requirements-load.txt` | `notebooks/research_load_model/1_data_preparation.ipynb` |
-| Full research environment | `requirements.txt` | All research notebooks and tests |
+| Full research environment | `requirements-research.txt` | All research notebooks and tests |
 
 The load research notebooks cover data preparation, calendar and weather
 feature selection, hyperparameter optimization and the final holdout. Notebook 1's download
