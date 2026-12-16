@@ -105,6 +105,7 @@ Use Python 3.13 and install the requirements for the task:
 | --- | --- | --- |
 | Display dashboard | `requirements-dashboard.txt` | `streamlit run dashboard.py` |
 | Offshore daily forecasting and evaluation | `requirements-offshore-final.txt` | `python -m utils.offshore.daily` |
+| Load daily forecasting | `requirements-load-final.txt` | `python -m utils.load.daily` |
 | Load data preparation and weather grid | `requirements-load.txt` | `notebooks/research_load_model/1_data_preparation.ipynb` |
 | Full research environment | `requirements.txt` | All research notebooks and tests |
 
@@ -121,6 +122,33 @@ executes the notebook's calendar/grid code and download/export branch using a
 mock API response; it checks DST, variable values, Parquet and saved coordinates.
 The **Dashboard checks** workflow also supports manual dispatch on a branch.
 
+### Daily load forecast
+
+`utils/load/` deploys the load model frozen in notebook 4 (XGBoost HPO trial 43,
+no recency weights; parameters and feature order in
+`dashboard_data/load/frozen_selection.json`). It follows the offshore protocol:
+one fit per delivery day D on the latest 365 Berlin days ending with D−2, and the
+00:00 UTC ECMWF run of D−1 for the 20-point land grid.
+
+- **Features** are rebuilt from raw sources on every run (`calendar.py`,
+  `features.py`) and match the research dataset v4 exactly (checked by
+  `tests/test_load_pipeline.py`). History up to 17 November 2026 comes from the
+  frozen research files in `data/`; newer ENTSO-E load and ECMWF runs are cached
+  in `dashboard_data/load/source_cache/`.
+- **History on the dashboard** starts with the untouched notebook 4 holdout
+  (15 May – 17 November 2026). On its first run, the backtest step fits every
+  later day that has no forecast yet, so the chart is continuous up to today's
+  and tomorrow's forecasts. Issued forecasts are never replaced; ENTSO-E
+  revisions update only the observed values.
+- If D−2 load is still missing, the forecast reuses the last saved fit (shown as
+  model age). Without the current weather run no forecast is issued.
+
+All models run from the same `offshore-daily.yml` workflow (the filename is kept
+for the cron-job.org dispatcher). Each model is a separate matrix job with its own
+runner, concurrency group, public folder and commit, so trainings never compete
+for CPU or files and one failing model does not block another. To add a model,
+add a matrix entry and its folder in `utils/forecast_schedule.py`.
+
 ### Local Developer Simulation
 
 You can run data downloads, model refits, and forecasting locally in an isolated sandbox without affecting production data:
@@ -134,7 +162,14 @@ python -m utils.offshore.simulation --issue-day 2026-11-09 --output results/simu
 
 # Preview simulation results in the local dashboard ([http://127.0.0.1](http://127.0.0.1))
 python -m utils.offshore.simulation --preview results/simulations/my-run
+
+# Rehearse all daily models together (offshore, then load) in one sandbox
+python -m utils.simulation --output results/simulations/all-models
+python -m utils.simulation --preview results/simulations/all-models
 ```
+
+The **Developer simulation** workflow runs the same rehearsal on GitHub Actions
+and uploads the sandbox with dashboard screenshots as an artifact.
 `ENTSOE_API_KEY` is read only from the local environment or the GitHub Actions secret. The pipeline checks public artifacts for the literal credential before completion. Local `.env` files are ignored by Git.
 
 ## Roadmap

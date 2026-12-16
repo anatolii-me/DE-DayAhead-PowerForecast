@@ -12,6 +12,12 @@ on:
       - ".github/workflows/offshore-simulation.yml"
       - "utils/weather.py"
       - "utils/offshore/**"
+      - "utils/load/**"
+      - "utils/forecast_schedule.py"
+      - "utils/simulation.py"
+      - ".github/scripts/**"
+      - "requirements-load-final.txt"
+      - "dashboard_data/load/frozen_selection.json"
       - ".github/workflows/offshore-daily.yml"
       - "tests/**"
       - "requirements-dashboard.txt"
@@ -32,6 +38,12 @@ on:
       - ".github/workflows/offshore-simulation.yml"
       - "utils/weather.py"
       - "utils/offshore/**"
+      - "utils/load/**"
+      - "utils/forecast_schedule.py"
+      - "utils/simulation.py"
+      - ".github/scripts/**"
+      - "requirements-load-final.txt"
+      - "dashboard_data/load/frozen_selection.json"
       - ".github/workflows/offshore-daily.yml"
       - "tests/**"
       - "requirements-dashboard.txt"
@@ -55,7 +67,7 @@ jobs:
       - name: Install dashboard dependencies
         run: python -m pip install -r requirements-dashboard.txt
       - name: Compile dashboard code
-        run: python -m compileall -q dashboard.py utils/offshore utils/weather.py
+        run: python -m compileall -q dashboard.py utils/offshore utils/load utils/weather.py utils/forecast_schedule.py utils/simulation.py
       - name: Run dashboard tests
         run: python -m unittest discover -s tests -p 'test_offshore_dashboard.py' -v
 
@@ -89,3 +101,17 @@ jobs:
         run: python -m pip install -r requirements-load.txt
       - name: Run load notebook integration test
         run: python -m unittest discover -s tests -p 'test_load_notebook.py' -v
+
+  load-pipeline-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-load-final.txt
+      - name: Install load model runtime
+        run: python -m pip install -r requirements-load-final.txt
+      - name: Run daily load pipeline tests
+        run: python -m unittest discover -s tests -p 'test_load_pipeline.py' -v

@@ -1,4 +1,12 @@
-name: Offshore daily forecast
+# Daily forecasts for every deployed model.
+#
+# The filename and workflow_dispatch stay unchanged so the external
+# cron-job.org dispatcher keeps triggering this workflow. Each model runs in
+# its own matrix job: separate runner (no shared CPU or files), its own
+# concurrency group, its own public folder and its own commit. A slow or
+# failing model therefore never blocks or overwrites another one.
+# To add a model: a matrix entry here and a folder in utils/forecast_schedule.py.
+name: Daily forecasts
 
 on:
   # The internal schedule via GitHub Actions is currently disabled due to unreliable execution.
@@ -11,14 +19,30 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: offshore-daily
-  cancel-in-progress: false
-
 jobs:
   forecast:
+    name: ${{ matrix.model }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - model: offshore
+            module: utils.offshore.daily
+            requirements: requirements-offshore-final.txt
+            # Everything public except other models' folders.
+            paths: dashboard_data :(exclude)dashboard_data/load
+            timeout: 30
+          - model: load
+            module: utils.load.daily
+            requirements: requirements-load-final.txt
+            paths: dashboard_data/load
+            # The first run fits the missing history retrospectively.
+            timeout: 60
+    concurrency:
+      group: daily-${{ matrix.model }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v5
         with:
@@ -26,73 +50,36 @@ jobs:
           ref: main
       - name: Check publication window and completed forecast
         id: due
-        run: |
-          python - <<'PY'
-          import datetime, json, os
-          from pathlib import Path
-          from zoneinfo import ZoneInfo
-          now = datetime.datetime.now(ZoneInfo("Europe/Berlin"))
-          target = str(now.date() + datetime.timedelta(days=1))
-          path = Path("dashboard_data/status.json")
-          status = json.loads(path.read_text()) if path.exists() else {}
-          complete = (status.get("forecast_day") == target and status.get("forecast_status") == "issued"
-                      and status.get("fit_mode") == "fresh" and Path(f"dashboard_data/issued/{target}.parquet").exists())
-          recovery_path = Path(f"dashboard_data/run_logs/{now.date()}_recovery.json")
-          recovery = json.loads(recovery_path.read_text()) if recovery_path.exists() else {}
-          complete = complete and recovery.get("result") in ("issued_live", "reconstructed")
-          due = now.astimezone(datetime.timezone.utc).hour >= 5 and now.time() < datetime.time(11, 30) and not complete
-          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-              output.write(f"run={str(due).lower()}\n")
-          PY
+        run: python -m utils.forecast_schedule due ${{ matrix.model }}
       - name: Report missing daily result after cutoff
-        run: |
-          python - <<'PY'
-          import datetime, json
-          from pathlib import Path
-          from zoneinfo import ZoneInfo
-          now = datetime.datetime.now(ZoneInfo("Europe/Berlin"))
-          if datetime.time(11, 30) <= now.time() < datetime.time(12):
-              path = Path("dashboard_data/status.json")
-              status = json.loads(path.read_text()) if path.exists() else {}
-              target = str(now.date() + datetime.timedelta(days=1))
-              if status.get("forecast_day") != target or status.get("forecast_status") != "issued":
-                  raise SystemExit("No daily forecast by cutoff; inspect source status and attempt logs.")
-              if status.get("fit_mode") != "fresh":
-                  print("::warning::Forecast uses the saved model; today's refit did not complete.")
-          PY
+        run: python -m utils.forecast_schedule report ${{ matrix.model }}
       - uses: actions/setup-python@v6
         if: steps.due.outputs.run == 'true'
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: requirements-offshore-final.txt
+          cache-dependency-path: ${{ matrix.requirements }}
       - name: Install model runtime
         if: steps.due.outputs.run == 'true'
-        run: python -m pip install -r requirements-offshore-final.txt
+        run: python -m pip install -r ${{ matrix.requirements }}
       - name: Refresh, refit and publish artifacts
         if: steps.due.outputs.run == 'true'
         env:
           ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
-        run: python -m utils.offshore.daily
+        run: python -m ${{ matrix.module }}
       - name: Preserve source downloads, status and forecasts
         if: always() && steps.due.outputs.run == 'true'
         env:
           ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
-        run: |
-          python -c "from pathlib import Path; from utils.offshore.daily import _check_public_credentials; _check_public_credentials(Path('dashboard_data'))"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dashboard_data
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: update offshore forecast and source cache"
-            git push origin HEAD:main
-          fi
+          MODEL: ${{ matrix.model }}
+          PATHS: ${{ matrix.paths }}
+        run: bash .github/scripts/commit_model_artifacts.sh "chore: update $MODEL forecast and source cache"
       - name: Extend historical scores after publishing
         if: success() && steps.due.outputs.run == 'true'
+        env:
+          ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
+          MODEL: ${{ matrix.model }}
+          PATHS: ${{ matrix.paths }}
         run: |
-          python -m utils.offshore.daily --offline --backtest
-          git add dashboard_data
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: update offshore retrospective scores"
-            git push origin HEAD:main
-          fi
+          python -m ${{ matrix.module }} --offline --backtest
+          bash .github/scripts/commit_model_artifacts.sh "chore: update $MODEL retrospective scores"

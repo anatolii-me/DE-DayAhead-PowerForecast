@@ -24,4 +24,5 @@ results/
 
 # Data
 # Too big
-load_dataset_15m_2024-03-18_to_2026-11-17.parquet 
+load_dataset_15m_2024-03-18_to_2026-11-17.parquet
+/dashboard_data/load/source_cache/features/

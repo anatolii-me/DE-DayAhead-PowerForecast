@@ -491,6 +491,7 @@ def build_forecast_figure(
     predictions: pd.DataFrame, *, dark_mode: bool = False,
     labels: dict[str, str] | None = None,
     forward: pd.DataFrame | None = None,
+    y_rangemode: str = "tozero",
 ) -> go.Figure:
     """Show one chronological forecast series and one observed generation series."""
     if predictions.empty:
@@ -601,7 +602,7 @@ def build_forecast_figure(
         tickfont={"color": foreground},
     )
     figure.update_yaxes(
-        title=labels.get("chart_y_axis", "Generation (MW)"), rangemode="tozero",
+        title=labels.get("chart_y_axis", "Generation (MW)"), rangemode=y_rangemode,
         tickformat=",.0f", gridcolor=grid,
         tickfont={"color": foreground}, title_font={"color": foreground},
     )
