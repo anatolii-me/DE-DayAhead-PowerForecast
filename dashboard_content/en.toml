@@ -8,10 +8,10 @@ theme = "Display Mode"
 
 [hero]
 title = "Day-Ahead Forecasting for the German Energy Market"
-bio = "Day-ahead forecasts for the Germany-Luxembourg (DE_LU) region, starting with offshore wind generation. Other generation, load and price models are planned."
-update_text = "Forecasting models are retrained daily on fresh data to predict electricity generation for the delivery day. Last retraining: {berlin} Berlin time ({utc} UTC)."
+bio = "Day-ahead forecasts for the Germany–Luxembourg (DE-LU) bidding zone. Electricity load and offshore wind are live; solar, onshore wind and prices are on the way."
+update_text = "Every model is retrained each morning on fresh data and forecasts the next delivery day. The latest refit was started on {berlin} Berlin time ({utc} UTC)."
 forecast_day = "Delivery day: {day}."
-update_unavailable = "Forecasting models are retrained daily on fresh data to predict electricity generation for the delivery day. The time of the last retraining is currently unavailable."
+update_unavailable = "Every model is retrained each morning on fresh data and forecasts the next delivery day. The time of the last retraining is currently unavailable."
 byline = "Personal project by **Anatolii Matvieiev, M.Sc. in Computer Engineering**"
 
 [navigation]
@@ -20,18 +20,20 @@ general_info = "General Info"
 use_case = "Use Case"
 
 [forecasting]
-intro = "Explore the model forecasts and compare them with observed generation. New forecast models will appear here as they become available."
+intro = "Compare each forecast with what actually happened. New models show up here as soon as they go live."
 offshore = "Offshore Wind Generation"
 onshore = "Onshore Wind Generation"
 solar = "Solar Generation"
-load = "Load"
+load = "Electricity Load"
 prices = "Day-Ahead Prices"
-coming_soon = "Forecast model in development."
+coming_soon = "In development. This tab fills up once the model goes live."
 
 [offshore]
+development_note = "Grey band (until 14 May 2026): development period. Every day was still forecast by a model fitted only on earlier data, but these days were used to choose the features, training window, model and hyperparameters, so their errors are optimistic. Clean holdout covers only days from 15 May 2026, which never influenced any modelling decision."
+chart_development_band = "Development period"
 accuracy_prefix = "The offshore wind model reaches"
-accuracy_suffix = "accuracy over the last year"
-accuracy_note = "Defined here as 100% minus nMAE over the last 365 delivery days. nMAE is the mean absolute capacity-factor error; this percentage is a simple summary, not a guarantee for any single forecast."
+accuracy_suffix = "accuracy on the clean holdout"
+accuracy_note = "Defined here as 100% minus nMAE over the clean holdout: every delivery day since 15 May 2026, none of which was used to choose the features, model or hyperparameters. nMAE is the mean absolute capacity-factor error; this percentage is a simple summary, not a guarantee for any single forecast."
 chart_title = "Offshore wind generation · day-ahead forecast vs actual"
 chart_y_axis = "Generation (MW)"
 chart_actual = "Actual"
@@ -40,13 +42,49 @@ chart_refit_band = "Refit day"
 chart_delivery_band = "Delivery day"
 chart_actual_hover = "Actual"
 chart_cutoff = "Last Update"
+chart_range_latest = "Latest"
 chart_forecast_hover = "Forecast"
 chart_forward = "Day-ahead forecast · actual pending"
 chart_forward_hover = "Forecast · actual pending"
-chart_help = "Drag on the chart to zoom. Use the slider below it to move through the forecast history; double-click to reset the view. Delivery times use Europe/Berlin; generation is shown in MW."
+chart_help = "Drag to move through the history, scroll to zoom, or pick a range with the buttons above the chart. Double-click to return to the last three days. Times are Europe/Berlin; generation is in MW."
 metrics_title = "Performance at a glance"
 metrics_note = "Last year means the latest 365 local delivery days; all history starts after the model’s initial 365-day training window. Skill score compares the model with a weekly persistence baseline. Hover over or focus a ? icon for a short explanation."
 disclaimer = "This is a weather-driven generation forecast. It does not explicitly model curtailment, individual wind-farm outages or maintenance, grid congestion, transmission constraints, or other operational interventions. Observed output can therefore diverge from the forecast, especially when such conditions occur."
+
+[load]
+chart_development_band = "Development period"
+development_note = "Grey band (19 March 2025 – 14 May 2026): development period. Every day was still forecast by a model that never saw it (the same rolling 365-day refit), but these days were used to select the features and tune the hyperparameters, so their errors are optimistic. They count towards Last year and All history; Clean holdout covers only days from 15 May 2026, which never influenced any modelling decision."
+accuracy_prefix = "The load model reaches"
+accuracy_suffix = "accuracy on the clean holdout"
+accuracy_note = "Defined here as 100% minus MAPE (mean absolute percentage error) over the clean holdout: every delivery day since 15 May 2026, none of which was used to choose the features or hyperparameters. It is a simple summary, not a guarantee for any single forecast."
+chart_title = "Electricity load · day-ahead forecast vs actual"
+chart_y_axis = "Load (MW)"
+chart_actual = "Actual"
+chart_forecast = "Forecast"
+chart_refit_band = "Refit day"
+chart_delivery_band = "Delivery day"
+chart_actual_hover = "Actual"
+chart_cutoff = "Last Update"
+chart_range_latest = "Latest"
+chart_forecast_hover = "Forecast"
+chart_help = "Drag to move through the history, scroll to zoom, or pick a range with the buttons above the chart. Double-click to return to the last three days. Times are Europe/Berlin; load is the ENTSO-E actual total load of DE-LU in MW."
+metrics_title = "Performance at a glance"
+metrics_note = "From 15 May to 17 November 2026 the history is the untouched final holdout of the research notebooks, afterwards the daily production forecasts (days missing at deployment were fitted retrospectively with the same protocol). Skill score compares the model with a weekly persistence baseline."
+disclaimer = "This forecast is driven by calendar features and an ECMWF weather forecast at 20 locations across Germany. It does not explicitly model industrial demand shocks, strikes, large outages or other unusual events, so observed load can diverge from the forecast on such days."
+
+[load_metrics]
+mae_mw = "MAE (MW)"
+mae_mw_help = "Mean absolute difference between forecast and actual load in MW. Lower is better."
+rmse_mw = "RMSE (MW)"
+rmse_mw_help = "Root mean squared error in MW. Large misses count more than in MAE; lower is better."
+mape = "MAPE"
+mape_help = "Mean absolute error as a share of the actual load of each 15-minute interval. Lower is better."
+r2 = "R²"
+r2_help = "The share of observed load variation explained by the forecast: 1 − squared model error / squared deviation from the mean. Higher is better."
+skill = "Skill score"
+skill_help = "1 − model MAE / weekly-baseline MAE on matched intervals. Positive means better than repeating the actual load of the same local quarter-hour seven days earlier."
+p90_mw = "P90 error (MW)"
+p90_mw_help = "90th percentile of the absolute forecast error in MW. Nine out of ten evaluated 15-minute intervals have an error at or below this value."
 
 [metrics]
 nmae = "nMAE"
@@ -63,6 +101,7 @@ p90_mw = "P90 error (MW)"
 p90_mw_help = "90th percentile of the absolute forecast error in MW. Nine out of ten evaluated 15-minute intervals have an error at or below this value. Lower is better."
 
 [windows]
+clean_holdout = "Clean holdout"
 last_year = "Last year"
 all_history = "All history"
 
@@ -70,27 +109,45 @@ all_history = "All history"
 body = '''
 ## What this project does
 
-This project builds **day-ahead forecasts for the Germany–Luxembourg (DE-LU) electricity bidding zone** at 15-minute resolution. The first live forecast covers offshore wind generation; solar, onshore wind, electricity load and day-ahead prices are planned as later stages.
+This project forecasts the **Germany–Luxembourg (DE-LU) electricity bidding zone** one day ahead, in 15-minute steps. Two models are live: **electricity load** and **offshore wind generation**. Solar, onshore wind and day-ahead prices come next.
 
-The goal is to produce forecasts using information available before the delivery day. In the **Day-Ahead Forecasting** tab, you can compare the offshore forecast with observed generation and follow its performance over time.
+Every forecast uses only what was known before the delivery day. In the **Day-Ahead Forecasting** tab you can put it next to the real outcome and see how well each model has done over time.
+
+## How the load forecast works
+
+Load is how much electricity the grid delivers to consumers. It mostly follows the calendar and the weather: weekday or weekend, time of day, season, holidays, and how cold, windy or sunny it is.
+
+Every morning an XGBoost model is retrained on the latest 365 days, up to two days before delivery. For delivery day D it gets:
+
+- **Calendar features:** time of day, day of the week and season, plus public holidays, school holidays, bridge days and the Christmas period. A holiday that applies only in some states is weighted by those states' share of national electricity use.
+- **Weather:** one ECMWF forecast issued at **00:00 UTC on D−1**, sampled at 20 evenly spaced points across Germany: temperature, wind speed and solar radiation.
+
+The model does not look at recent load values. In testing they made the forecast noticeably worse, so it relies on calendar and weather alone. Actual load is the ENTSO-E total load for `DE_LU`.
+
+The track record starts on 15 May 2026. Up to 17 November it is the final holdout from the research, which the model never saw during development. After that it is the live daily forecast.
 
 ## How the offshore forecast works
 
-Normally, an XGBoost model is refitted daily on a 365-day training window ending two days before delivery. If training data remain incomplete, the forecast uses the latest saved fit and shows its age. Without the current weather run, no new forecast is issued. For delivery day D, it uses one ECMWF weather forecast issued at **00:00 UTC on D−1**, sampled at 14 locations across the North Sea and Baltic Sea. Actual offshore generation is queried from ENTSO-E for the `DE_LU` area; monthly installed offshore capacity comes from Energy-Charts for Germany.
+Offshore output depends almost entirely on wind at sea. Every morning an XGBoost model is retrained on the latest 365 days, up to two days before delivery. For delivery day D it uses one ECMWF forecast issued at **00:00 UTC on D−1**, sampled at 14 locations across the North Sea and Baltic Sea.
 
-The model first predicts *capacity factor* — the share of installed offshore capacity expected to generate electricity. This is converted to megawatts (MW) for the chart. Hourly weather forecasts are interpolated onto the 15-minute delivery grid; the extra time points do not add weather detail absent from the original forecast.
+The model predicts the *capacity factor*, the share of installed offshore capacity that will be producing. The chart converts it to megawatts using monthly installed capacity from Energy-Charts. Actual generation comes from ENTSO-E for `DE_LU`. Hourly weather is interpolated onto the 15-minute grid, which aligns the timestamps but adds no new weather detail.
 
 ## How to read the results
 
-The **Day-Ahead Forecasting** tab shows the current forecast, observed generation when available, and performance over the latest 365 delivery days or the full evaluated history. Delivery times follow the Europe/Berlin time zone.
+For each model you get today's forecast, the observed values once they are published, and scores for the last 365 delivery days and for the full history. All times are Europe/Berlin.
 
-Historical scores describe **retrospective performance**, including periods used during model development. They are not an independent estimate of future accuracy. Historical source records may also include later ENTSO-E corrections. The model does not explicitly predict curtailment, wind-farm outages, maintenance or grid constraints, so individual days can differ substantially from observed output.
+A few caveats:
+
+- If the latest training data are incomplete, the model reuses its last fit and the chart shows how old it is. If the current weather run is missing, no new forecast is issued.
+- Scores look back. Part of the offshore history overlaps with model development, so treat it as a track record, not a promise.
+- ENTSO-E sometimes corrects past data, so observed values can shift slightly. Issued forecasts are never changed.
+- Neither model knows about outages, curtailment, strikes or other one-off events, so single days can miss by a lot.
 
 ## What comes next
 
-Offshore wind is the first completed stage. The planned sequence is solar generation, onshore wind, electricity load and finally the **DE-LU day-ahead wholesale price** in EUR/MWh. The price model will use generation and load forecasts produced without training on the same periods they aim to predict.
+Solar and onshore wind are next, followed by the **DE-LU day-ahead wholesale price** in EUR/MWh. The price model will train on generation and load forecasts made without seeing the periods they predict, just as it would in real trading.
 
-[Read the project README and research notebooks on GitHub](https://github.com/anatolii-me/DE-DayAhead-PowerForecast)
+[Project README and research notebooks on GitHub](https://github.com/anatolii-me/DE-DayAhead-PowerForecast)
 '''
 
 [use_case]

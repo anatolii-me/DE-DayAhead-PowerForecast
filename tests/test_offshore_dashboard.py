@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from utils.offshore_dashboard import (
+from utils.offshore.dashboard import (
     DashboardDataError,
     DashboardPaths,
     build_forecast_figure,
@@ -19,8 +19,8 @@ from utils.offshore_dashboard import (
     metric_windows,
     week_ago_index,
 )
-from utils.offshore_day_ahead import capacity_for_targets, training_rows
-from utils.offshore_final_data import grid, merge_generation
+from utils.offshore.day_ahead import capacity_for_targets, training_rows
+from utils.offshore.final_data import grid, merge_generation
 
 
 class OffshoreDashboardTests(unittest.TestCase):
@@ -38,7 +38,7 @@ class OffshoreDashboardTests(unittest.TestCase):
     def test_dataset_selection_uses_latest_covered_target(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
-            dataset_dir = base / "data" / "datasets"
+            dataset_dir = base / "data" / "datasets" / "offshore"
             dataset_dir.mkdir(parents=True)
             older = dataset_dir / "offshore_cf_15m_ecmwf14p_engineered_2024-01-01_to_2026-01-10.parquet"
             newer = base / "dashboard_data" / "actual_dataset.parquet"
@@ -145,7 +145,7 @@ class OffshoreDashboardTests(unittest.TestCase):
             self.assertAlmostEqual(predictions.actual_mw.iloc[-1], actual[-1] * 12_000)
 
             windows = metric_windows(predictions)
-            self.assertEqual(len(windows), 12)
+            self.assertEqual(len(windows), 18)  # 6 metrics x 3 windows
             self.assertNotIn("colour_score", windows.columns)
             figure = build_forecast_figure(predictions)
             self.assertEqual(len(figure.data), 2)

@@ -13,11 +13,14 @@ from urllib.parse import urlparse
 import pandas as pd
 import streamlit as st
 
-from utils.offshore_dashboard import (
+from utils.offshore.dashboard import (
     DashboardDataError, DashboardPaths, METRIC_ORDER, WINDOW_ORDER,
-    BERLIN_TIMEZONE, build_forecast_figure, format_metric,
+    BERLIN_TIMEZONE, build_forecast_figure, development_band, format_metric,
     load_dashboard_predictions, load_forward_predictions, metric_windows,
 )
+
+from utils.load import dashboard as load_dashboard
+from utils.chart_component import forecast_chart
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 SIMULATION_ROOT = os.getenv("OFFSHORE_SIMULATION_ROOT")
@@ -29,9 +32,13 @@ METRIC_COPY_KEYS = {
     "nMAE": "nmae", "nRMSE": "nrmse", "R²": "r2", "Skill score": "skill",
     "MAE (MW)": "mae_mw", "P90 error (MW)": "p90_mw",
 }
+LOAD_METRIC_COPY_KEYS = {
+    "MAE (MW)": "mae_mw", "RMSE (MW)": "rmse_mw", "MAPE": "mape", "R²": "r2",
+    "Skill score": "skill", "P90 error (MW)": "p90_mw",
+}
 # Add, remove or reorder forecast sub-tabs here. The matching labels live in
 # dashboard_content/en.toml and de.toml under [forecasting].
-FORECAST_TAB_KEYS = ("offshore", "onshore", "solar", "load", "prices")
+FORECAST_TAB_KEYS = ("load", "offshore", "onshore", "solar", "prices")
 
 
 def read_toml(path: Path) -> dict:
@@ -54,6 +61,23 @@ def artifact_fingerprint(paths: DashboardPaths) -> tuple:
 @st.cache_data(show_spinner="Loading forecast history…")
 def get_predictions(paths: DashboardPaths, fingerprint: tuple) -> pd.DataFrame:
     return load_dashboard_predictions(paths)
+
+
+def load_fingerprint() -> tuple:
+    public = DATA_ROOT / load_dashboard.PUBLIC
+    names = ("predictions.parquet", "pending_predictions.parquet", "display_actuals.parquet",
+             "source_cache/load_actual.parquet", "day_ahead_predictions.parquet")
+    result = []
+    for name in names:
+        path = public / name
+        stat = path.stat() if path.exists() else None
+        result.append((name, stat.st_size if stat else None, stat.st_mtime_ns if stat else None))
+    return tuple(result)
+
+
+@st.cache_data(show_spinner="Loading load forecast history…")
+def get_load_predictions(root: str, fingerprint: tuple) -> pd.DataFrame:
+    return load_dashboard.load_predictions(Path(root))
 
 
 def svg_uri(svg: str | bytes) -> str:
@@ -87,7 +111,7 @@ def theme_styles(dark: bool, german: bool) -> str:
       header[data-testid="stHeader"] {{ display: none; }}
       .stApp .dash-note {{ color: var(--dash-muted); }}
       .stApp [data-testid="stCaptionContainer"] p {{ color: var(--dash-muted); }}
-      .st-key-hero, .st-key-forecast-panel, .st-key-offshore-panel,
+      .st-key-hero, .st-key-forecast-panel, .st-key-offshore-panel, .st-key-load-panel,
       .st-key-onshore-placeholder-panel, .st-key-solar-placeholder-panel,
       .st-key-load-placeholder-panel, .st-key-prices-placeholder-panel,
       .st-key-info-panel, .st-key-example-panel {{
@@ -186,7 +210,7 @@ def theme_styles(dark: bool, german: bool) -> str:
         font-size: 0.85rem; line-height: 1.5; margin-top: 1.2rem; }}
       @media (max-width: 700px) {{
         .block-container {{ padding: 1rem 0.85rem 3rem; }}
-        .st-key-hero, .st-key-forecast-panel, .st-key-offshore-panel,
+        .st-key-hero, .st-key-forecast-panel, .st-key-offshore-panel, .st-key-load-panel,
         .st-key-onshore-placeholder-panel, .st-key-solar-placeholder-panel,
         .st-key-load-placeholder-panel, .st-key-prices-placeholder-panel,
         .st-key-info-panel, .st-key-example-panel {{ padding: 1.05rem 0.9rem; }}
@@ -208,26 +232,30 @@ def social_links(profiles: dict[str, str]) -> str:
     return " · ".join(links)
 
 
-def metric_table(metrics: pd.DataFrame, copy: dict) -> str:
+def metric_table(metrics: pd.DataFrame, copy: dict, *, metric_order=METRIC_ORDER,
+                 copy_keys=METRIC_COPY_KEYS, metric_copy: dict | None = None,
+                 formatter=format_metric) -> str:
     """Render a simple two-column table with in-flow metric explanations."""
+    metric_copy = metric_copy or copy["metrics"]
     indexed = metrics.set_index(["metric", "window"])
     window_labels = {
         "Last year": copy["windows"]["last_year"],
         "All history": copy["windows"]["all_history"],
+        "Clean holdout": copy["windows"]["clean_holdout"],
     }
     columns = "".join(
         f"<th scope='col'>{html.escape(window_labels[window])}</th>"
         for window in WINDOW_ORDER
     )
     rows = []
-    for metric in METRIC_ORDER:
-        key = METRIC_COPY_KEYS[metric]
-        label = html.escape(copy["metrics"][key])
-        help_text = html.escape(copy["metrics"][f"{key}_help"])
+    for metric in metric_order:
+        key = copy_keys[metric]
+        label = html.escape(metric_copy[key])
+        help_text = html.escape(metric_copy[f"{key}_help"])
         cells = []
         for window in WINDOW_ORDER:
             row = indexed.loc[(metric, window)]
-            value = html.escape(format_metric(metric, row["value"]))
+            value = html.escape(formatter(metric, row["value"]))
             cells.append(f"<td>{value}</td>")
         rows.append(
             f"<tr><th scope='row'>{label}<span class='metric-help' tabindex='0' "
@@ -307,10 +335,10 @@ def render_offshore(copy: dict, dark: bool, german: bool) -> None:
             if forward.empty:
                 forward = None
         metrics = metric_windows(predictions)
-        nmae_year = metrics.loc[
-            (metrics.window == "Last year") & (metrics.metric == "nMAE"), "value"
+        nmae_clean = metrics.loc[
+            (metrics.window == "Clean holdout") & (metrics.metric == "nMAE"), "value"
         ].iloc[0]
-        accuracy = max(0.0, 1.0 - float(nmae_year))
+        accuracy = max(0.0, 1.0 - float(nmae_clean))
         accuracy_text = f"{accuracy:.1%}"
         if german:
             accuracy_text = accuracy_text.replace(".", ",")
@@ -323,17 +351,67 @@ def render_offshore(copy: dict, dark: bool, german: bool) -> None:
         st.markdown(f"<p class='dash-note'>{html.escape(copy['offshore']['accuracy_note'])}</p>",
                     unsafe_allow_html=True)
         st.subheader(copy["offshore"]["chart_title"])
+        development = development_band(predictions)
         figure = build_forecast_figure(
             predictions, dark_mode=dark, labels=copy["offshore"], forward=forward,
+            shaded_periods=[(*development, copy["offshore"]["chart_development_band"])] if development else None,
         )
-        st.plotly_chart(figure, width="stretch",
-                        config={"displaylogo": False, "displayModeBar": False, "scrollZoom": True})
+        forecast_chart(figure, key="offshore-chart")
         st.caption(copy["offshore"]["chart_help"])
         st.subheader(copy["offshore"]["metrics_title"])
         st.markdown(metric_table(metrics, copy), unsafe_allow_html=True)
         st.caption(copy["offshore"]["metrics_note"])
+        if development:
+            st.caption(copy["offshore"]["development_note"])
         st.markdown(f"<div class='disclaimer'>{html.escape(copy['offshore']['disclaimer'])}</div>",
                     unsafe_allow_html=True)
+
+
+def render_load(copy: dict, dark: bool, german: bool) -> None:
+    text = copy["load"]
+    with st.container(key="load-panel"):
+        try:
+            predictions = get_load_predictions(str(DATA_ROOT), load_fingerprint())
+        except DashboardDataError as error:
+            st.info(str(error))
+            return
+        try:
+            forward = load_dashboard.load_forward(
+                DATA_ROOT, now=pd.Timestamp(SIMULATION["logical_time"]) if SIMULATION else None,
+                allow_simulation=bool(SIMULATION))
+        except DashboardDataError as error:
+            st.warning(str(error))
+            forward = None
+        if forward is not None:
+            forward = forward.loc[forward.index > predictions.prediction_mw.dropna().index.max()]
+            forward = None if forward.empty else forward
+        metrics = load_dashboard.metric_windows(predictions)
+        mape = metrics.loc[(metrics.window == "Clean holdout") & (metrics.metric == "MAPE"), "value"].iloc[0]
+        accuracy = f"{max(0.0, 1.0 - float(mape)):.1%}" if mape is not None and pd.notna(mape) else "—"
+        if german:
+            accuracy = accuracy.replace(".", ",")
+        st.markdown(
+            f"<div class='accuracy-label'>{html.escape(text['accuracy_prefix'])}</div>"
+            f"<div class='accuracy-number'>{accuracy}</div>"
+            f"<div class='accuracy-label'>{html.escape(text['accuracy_suffix'])}</div>",
+            unsafe_allow_html=True,
+        )
+        st.markdown(f"<p class='dash-note'>{html.escape(text['accuracy_note'])}</p>", unsafe_allow_html=True)
+        st.subheader(text["chart_title"])
+        development = load_dashboard.development_period(predictions)
+        figure = build_forecast_figure(
+            predictions, dark_mode=dark, labels=text, forward=forward, y_rangemode="normal",
+            shaded_periods=[(*development, text["chart_development_band"])] if development else None)
+        forecast_chart(figure, key="load-chart")
+        st.caption(text["chart_help"])
+        st.subheader(text["metrics_title"])
+        st.markdown(metric_table(metrics, copy, metric_order=load_dashboard.METRIC_ORDER,
+                                 copy_keys=LOAD_METRIC_COPY_KEYS, metric_copy=copy["load_metrics"],
+                                 formatter=load_dashboard.format_metric), unsafe_allow_html=True)
+        st.caption(text["metrics_note"])
+        if development:
+            st.caption(text["development_note"])
+        st.markdown(f"<div class='disclaimer'>{html.escape(text['disclaimer'])}</div>", unsafe_allow_html=True)
 
 
 def render_forecasting(copy: dict, dark: bool, german: bool) -> None:
@@ -344,6 +422,8 @@ def render_forecasting(copy: dict, dark: bool, german: bool) -> None:
             with tab:
                 if key == "offshore":
                     render_offshore(copy, dark, german)
+                elif key == "load":
+                    render_load(copy, dark, german)
                 else:
                     with st.container(key=f"{key}-placeholder-panel"):
                         st.markdown(f"### {copy['forecasting'][key]}")

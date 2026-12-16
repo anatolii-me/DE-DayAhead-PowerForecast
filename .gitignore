@@ -15,9 +15,18 @@ entsoe_cache/
 *.html
 drafts/
 devnotes.md
+_DELETE_ME
 
 # Debugging and testing notebooks
 entsoe_point_in_time_check.ipynb
 utils/test_entsoe_fetcher.ipynb
 results/
 /dashboard_data/source_cache/features/
+
+# Data
+# Load model datasets are 115-150 MB each (over GitHub's 100 MB limit).
+# Rebuild them locally with notebooks/research_load_model/1_data_preparation.ipynb
+# (notebooks 2-4 read load_dataset_15m_weather_v4_*.parquet).
+/data/datasets/load_model/*.parquet
+/dashboard_data/load/source_cache/features/
+

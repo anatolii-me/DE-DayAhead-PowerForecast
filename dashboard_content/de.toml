@@ -7,10 +7,10 @@ theme = "Anzeigemodus"
 
 [hero]
 title = "Day-Ahead-Prognosen für den deutschen Energiemarkt"
-bio = "Day-Ahead-Prognosen für Deutschland-Luxemburg (DE_LU), zunächst für Offshore-Windenergie. Weitere Modelle für Erzeugung, Last und Preise sind geplant."
-update_text = "Prognosemodelle werden täglich mit aktuellen Daten neu trainiert, um die Stromerzeugung für den Liefertag vorherzusagen. Letztes Training: {berlin} Uhr Berliner Zeit ({utc} UTC)."
+bio = "Day-Ahead-Prognosen für die Gebotszone Deutschland–Luxemburg (DE-LU). Netzlast und Offshore-Wind laufen bereits; Solar, Onshore-Wind und Preise folgen."
+update_text = "Alle Modelle werden jeden Morgen mit frischen Daten neu trainiert und prognostizieren den nächsten Liefertag. Das letzte Training wurde am {berlin} Uhr Berliner Zeit ({utc} UTC) gestartet."
 forecast_day = "Liefertag: {day}."
-update_unavailable = "Prognosemodelle werden täglich mit aktuellen Daten neu trainiert, um die Stromerzeugung für den Liefertag vorherzusagen. Der Zeitpunkt des letzten Trainings ist derzeit nicht verfügbar."
+update_unavailable = "Alle Modelle werden jeden Morgen mit frischen Daten neu trainiert und prognostizieren den nächsten Liefertag. Der Zeitpunkt des letzten Trainings ist derzeit nicht verfügbar."
 byline = "Persönliches Projekt von **Anatolii Matvieiev, M.Sc. in Computer Engineering**"
 
 [navigation]
@@ -19,18 +19,20 @@ general_info = "Allgemeine Informationen"
 use_case = "Anwendungsbeispiel"
 
 [forecasting]
-intro = "Hier können Sie Modellprognosen mit der tatsächlichen Erzeugung vergleichen. Weitere Prognosemodelle werden ergänzt, sobald sie verfügbar sind."
+intro = "Vergleichen Sie jede Prognose mit dem tatsächlichen Verlauf. Neue Modelle erscheinen hier, sobald sie live gehen."
 offshore = "Offshore-Windenergie"
 onshore = "Onshore-Windenergie"
 solar = "Solarenergie"
 load = "Netzlast"
 prices = "Day-Ahead-Preise"
-coming_soon = "Prognosemodell in Entwicklung."
+coming_soon = "In Entwicklung. Dieser Tab füllt sich, sobald das Modell live geht."
 
 [offshore]
+development_note = "Grauer Bereich (bis 14. Mai 2026): Entwicklungszeitraum. Auch diese Tage wurden von einem Modell prognostiziert, das nur auf früheren Daten trainiert wurde; sie dienten aber zur Wahl der Merkmale, des Trainingsfensters, des Modells und der Hyperparameter, daher sind ihre Fehler optimistisch. Der saubere Holdout umfasst nur Tage ab dem 15. Mai 2026, die keine Modellierungsentscheidung beeinflusst haben."
+chart_development_band = "Entwicklungszeitraum"
 accuracy_prefix = "Das Offshore-Windmodell erreicht"
-accuracy_suffix = "Genauigkeit im letzten Jahr"
-accuracy_note = "Hier definiert als 100 % minus nMAE über die letzten 365 Liefertage. nMAE ist der mittlere absolute Fehler des Kapazitätsfaktors; dieser Prozentwert ist eine vereinfachte Kennzahl und keine Garantie für einzelne Prognosen."
+accuracy_suffix = "Genauigkeit im sauberen Holdout"
+accuracy_note = "Hier definiert als 100 % minus nMAE über den sauberen Holdout: alle Liefertage seit dem 15. Mai 2026, von denen keiner zur Wahl der Merkmale, des Modells oder der Hyperparameter genutzt wurde. nMAE ist der mittlere absolute Fehler des Kapazitätsfaktors; dieser Prozentwert ist eine vereinfachte Kennzahl und keine Garantie für einzelne Prognosen."
 chart_title = "Offshore-Windenergie · Day-Ahead-Prognose und Ist-Werte"
 chart_y_axis = "Erzeugung (MW)"
 chart_actual = "Ist"
@@ -39,13 +41,49 @@ chart_refit_band = "Tag des Refits"
 chart_delivery_band = "Liefertag"
 chart_actual_hover = "Ist-Wert"
 chart_cutoff = "Letztes Update"
+chart_range_latest = "Aktuell"
 chart_forecast_hover = "Prognose"
 chart_forward = "Day-Ahead-Prognose · Ist-Wert ausstehend"
 chart_forward_hover = "Prognose · Ist-Wert ausstehend"
-chart_help = "Ziehen Sie im Diagramm, um zu zoomen. Mit dem Regler darunter navigieren Sie durch die Prognosehistorie; ein Doppelklick setzt die Ansicht zurück. Lieferzeiten gelten für Europe/Berlin; die Erzeugung wird in MW angegeben."
+chart_help = "Ziehen verschiebt die Ansicht durch die Historie, das Mausrad zoomt, die Schaltflächen über dem Diagramm springen zu festen Zeiträumen. Doppelklick führt zu den letzten drei Tagen zurück. Zeiten in Europe/Berlin; Erzeugung in MW."
 metrics_title = "Modellgüte im Überblick"
 metrics_note = "Letztes Jahr umfasst die letzten 365 lokalen Liefertage; die gesamte Historie beginnt nach dem ersten 365-tägigen Trainingsfenster. Der Skill Score vergleicht das Modell mit einer Wochen-Baseline. Für eine kurze Erklärung den Mauszeiger über ein ?-Symbol bewegen oder es fokussieren."
 disclaimer = "Diese Prognose basiert auf Wettervorhersagen. Abregelungen, Ausfälle oder Wartung einzelner Windparks, Netzengpässe, Übertragungsbeschränkungen und andere betriebliche Eingriffe werden nicht ausdrücklich modelliert. Unter solchen Bedingungen kann die tatsächliche Erzeugung deutlich von der Prognose abweichen."
+
+[load]
+chart_development_band = "Entwicklungszeitraum"
+development_note = "Grauer Bereich (19. März 2025 – 14. Mai 2026): Entwicklungszeitraum. Auch diese Tage wurden von einem Modell prognostiziert, das sie nicht gesehen hat (dasselbe tägliche 365-Tage-Refit), sie dienten aber zur Auswahl der Merkmale und zur Abstimmung der Hyperparameter, daher sind ihre Fehler optimistisch. Sie zählen zu „Letztes Jahr“ und „Gesamte Historie“; der saubere Holdout umfasst nur Tage ab dem 15. Mai 2026, die keine Modellierungsentscheidung beeinflusst haben."
+accuracy_prefix = "Das Lastmodell erreicht"
+accuracy_suffix = "Genauigkeit im sauberen Holdout"
+accuracy_note = "Hier definiert als 100 % minus MAPE (mittlerer absoluter prozentualer Fehler) über den sauberen Holdout: alle Liefertage seit dem 15. Mai 2026, von denen keiner zur Wahl der Merkmale oder Hyperparameter genutzt wurde. Dieser Prozentwert ist eine vereinfachte Kennzahl und keine Garantie für einzelne Prognosen."
+chart_title = "Netzlast · Day-Ahead-Prognose und Ist-Werte"
+chart_y_axis = "Last (MW)"
+chart_actual = "Ist"
+chart_forecast = "Prognose"
+chart_refit_band = "Tag des Refits"
+chart_delivery_band = "Liefertag"
+chart_actual_hover = "Ist-Wert"
+chart_cutoff = "Letztes Update"
+chart_range_latest = "Aktuell"
+chart_forecast_hover = "Prognose"
+chart_help = "Ziehen verschiebt die Ansicht durch die Historie, das Mausrad zoomt, die Schaltflächen über dem Diagramm springen zu festen Zeiträumen. Doppelklick führt zu den letzten drei Tagen zurück. Zeiten in Europe/Berlin; die Last ist die tatsächliche Gesamtlast von DE-LU laut ENTSO-E in MW."
+metrics_title = "Modellgüte im Überblick"
+metrics_note = "Vom 15. Mai bis 17. November 2026 ist die Historie der unberührte finale Holdout der Forschungsnotebooks, danach folgen die täglichen Produktionsprognosen (beim Start fehlende Tage wurden nachträglich mit demselben Protokoll berechnet). Der Skill Score vergleicht das Modell mit einer Wochen-Baseline."
+disclaimer = "Diese Prognose basiert auf Kalendermerkmalen und einer ECMWF-Wettervorhersage für 20 Orte in Deutschland. Nachfrageschocks der Industrie, Streiks, große Ausfälle oder andere außergewöhnliche Ereignisse werden nicht ausdrücklich modelliert; an solchen Tagen kann die tatsächliche Last deutlich abweichen."
+
+[load_metrics]
+mae_mw = "MAE (MW)"
+mae_mw_help = "Mittlerer absoluter Unterschied zwischen prognostizierter und tatsächlicher Last in MW. Niedriger ist besser."
+rmse_mw = "RMSE (MW)"
+rmse_mw_help = "Quadratischer mittlerer Fehler in MW. Große Abweichungen zählen stärker als beim MAE; niedriger ist besser."
+mape = "MAPE"
+mape_help = "Mittlerer absoluter Fehler als Anteil der tatsächlichen Last des jeweiligen 15-Minuten-Intervalls. Niedriger ist besser."
+r2 = "R²"
+r2_help = "Anteil der Variation der beobachteten Last, den die Prognose erklärt: 1 − quadrierter Modellfehler / quadrierte Abweichung vom Mittelwert. Höher ist besser."
+skill = "Skill Score"
+skill_help = "1 − Modell-MAE / MAE der Wochen-Baseline auf identischen Intervallen. Positive Werte bedeuten eine Verbesserung gegenüber der tatsächlichen Last zur gleichen lokalen Viertelstunde sieben Tage zuvor."
+p90_mw = "P90-Fehler (MW)"
+p90_mw_help = "90. Perzentil des absoluten Fehlers in MW. In neun von zehn bewerteten 15-Minuten-Intervallen liegt der Fehler höchstens bei diesem Wert."
 
 [metrics]
 nmae = "nMAE"
@@ -62,34 +100,53 @@ p90_mw = "P90-Fehler (MW)"
 p90_mw_help = "90. Perzentil des absoluten Fehlers in MW. In neun von zehn bewerteten 15-Minuten-Intervallen liegt der Fehler höchstens bei diesem Wert. Niedriger ist besser."
 
 [windows]
+clean_holdout = "Sauberer Holdout"
 last_year = "Letztes Jahr"
 all_history = "Gesamte Historie"
 
 [general_info]
 body = '''
-## Worum es in diesem Projekt geht
+## Worum es geht
 
-Dieses Projekt entwickelt **Day-Ahead-Prognosen für die Stromgebotszone Deutschland–Luxemburg (DE-LU)** im 15-Minuten-Takt. Die erste verfügbare Prognose zeigt die Stromerzeugung aus Offshore-Windenergie; Solarenergie, Onshore-Windenergie, Stromlast und Day-Ahead-Preise sind als nächste Schritte geplant.
+Dieses Projekt prognostiziert die **Stromgebotszone Deutschland–Luxemburg (DE-LU)** einen Tag im Voraus, im 15-Minuten-Takt. Zwei Modelle laufen bereits: **Netzlast** und **Offshore-Windenergie**. Solar, Onshore-Wind und Day-Ahead-Preise folgen.
 
-Ziel sind Prognosen mit Informationen, die vor dem Liefertag verfügbar waren. Unter **Day-Ahead-Prognosen** können Sie die Offshore-Prognose mit der gemessenen Erzeugung vergleichen und ihre bisherige Modellgüte verfolgen.
+Jede Prognose nutzt nur Informationen, die vor dem Liefertag verfügbar waren. Unter **Day-Ahead-Prognosen** sehen Sie sie neben dem tatsächlichen Verlauf und können verfolgen, wie gut jedes Modell bisher war.
+
+## So entsteht die Lastprognose
+
+Die Netzlast ist die Strommenge, die das Netz an Verbraucher liefert. Sie folgt vor allem dem Kalender und dem Wetter: Werktag oder Wochenende, Tageszeit, Jahreszeit, Feiertage, und wie kalt, windig oder sonnig es ist.
+
+Jeden Morgen wird ein XGBoost-Modell auf den letzten 365 Tagen neu trainiert, die zwei Tage vor dem Liefertag enden. Für Liefertag D erhält es:
+
+- **Kalendermerkmale:** Tageszeit, Wochentag und Jahreszeit sowie Feiertage, Schulferien, Brückentage und die Weihnachtszeit. Gilt ein Feiertag nur in einigen Bundesländern, wird er nach deren Anteil am bundesweiten Stromverbrauch gewichtet.
+- **Wetter:** einen ECMWF-Lauf von **00:00 Uhr UTC am Vortag (D−1)** an 20 gleichmäßig verteilten Punkten in Deutschland: Temperatur, Windgeschwindigkeit und Sonneneinstrahlung.
+
+Aktuelle Lastwerte nutzt das Modell nicht. In Tests haben sie die Prognose deutlich verschlechtert, daher stützt es sich nur auf Kalender und Wetter. Die Ist-Last ist die ENTSO-E-Gesamtlast für `DE_LU`.
+
+Die Historie beginnt am 15. Mai 2026. Bis zum 17. November ist sie das finale Holdout der Forschungsphase, das das Modell bei der Entwicklung nie gesehen hat. Danach folgen die täglichen Live-Prognosen.
 
 ## So entsteht die Offshore-Prognose
 
-Normalerweise wird ein XGBoost-Modell täglich mit einem 365-Tage-Trainingsfenster neu trainiert, das zwei Tage vor dem Liefertag endet. Bleiben Trainingsdaten unvollständig, nutzt die Prognose das zuletzt gespeicherte Modell und zeigt dessen Alter an. Ohne den aktuellen Wetterlauf wird keine neue Prognose veröffentlicht. Für Liefertag D nutzt es einen ECMWF-Wetterlauf von **00:00 Uhr UTC am Vortag (D−1)** für 14 Standorte in Nord- und Ostsee. Die gemessene Offshore-Erzeugung wird bei ENTSO-E für das Gebiet `DE_LU` abgefragt; die monatliche installierte Offshore-Leistung stammt von Energy-Charts für Deutschland.
+Die Offshore-Erzeugung hängt fast nur vom Wind auf See ab. Jeden Morgen wird ein XGBoost-Modell auf den letzten 365 Tagen neu trainiert, die zwei Tage vor dem Liefertag enden. Für Liefertag D nutzt es einen ECMWF-Lauf von **00:00 Uhr UTC am Vortag (D−1)** an 14 Standorten in Nord- und Ostsee.
 
-Zunächst prognostiziert das Modell den *Kapazitätsfaktor* — den Anteil der installierten Offshore-Leistung, der voraussichtlich Strom erzeugt. Für die Darstellung wird das Ergebnis in Megawatt (MW) umgerechnet. Die stündlichen Wetterwerte werden auf das 15-Minuten-Raster übertragen. Dadurch entstehen passende Zeitpunkte, aber keine zusätzlichen Informationen über das Wetter zwischen zwei Vorhersagestunden.
+Das Modell sagt den *Kapazitätsfaktor* voraus, also den Anteil der installierten Offshore-Leistung, der Strom erzeugt. Für das Diagramm wird er mit der monatlichen installierten Leistung von Energy-Charts in Megawatt umgerechnet. Die Ist-Erzeugung stammt von ENTSO-E für `DE_LU`. Stündliche Wetterwerte werden auf das 15-Minuten-Raster interpoliert; das gleicht die Zeitpunkte an, bringt aber keine zusätzlichen Wetterinformationen.
 
 ## So lesen Sie die Ergebnisse
 
-Unter **Day-Ahead-Prognosen** sehen Sie die aktuelle Prognose, verfügbare Ist-Werte und Kennzahlen für die letzten 365 Liefertage oder die gesamte ausgewertete Historie. Alle Lieferzeiten gelten für die Zeitzone Europe/Berlin.
+Für jedes Modell sehen Sie die aktuelle Prognose, die Ist-Werte, sobald sie veröffentlicht sind, und Kennzahlen für die letzten 365 Liefertage sowie die gesamte Historie. Alle Zeiten gelten für Europe/Berlin.
 
-Die historischen Kennzahlen beschreiben die **rückblickende Modellleistung**; sie umfassen auch Zeiträume aus der Modellentwicklung und sind keine unabhängige Schätzung der künftigen Genauigkeit. Historische Quelldaten können zudem spätere Korrekturen von ENTSO-E enthalten. Abregelungen, Ausfälle, Wartung und Netzengpässe werden nicht ausdrücklich vorhergesagt. An einzelnen Tagen kann die tatsächliche Erzeugung daher deutlich abweichen.
+Ein paar Hinweise:
+
+- Sind die neuesten Trainingsdaten unvollständig, nutzt das Modell sein letztes Training und zeigt dessen Alter an. Fehlt der aktuelle Wetterlauf, wird keine neue Prognose veröffentlicht.
+- Die Kennzahlen blicken zurück. Ein Teil der Offshore-Historie überschneidet sich mit der Modellentwicklung. Verstehen Sie die Zahlen als Bilanz, nicht als Versprechen.
+- ENTSO-E korrigiert gelegentlich vergangene Daten, daher können sich Ist-Werte leicht verschieben. Veröffentlichte Prognosen werden nie geändert.
+- Kein Modell kennt Ausfälle, Abregelungen, Streiks oder andere Einzelereignisse. An einzelnen Tagen kann die Abweichung daher groß sein.
 
 ## Die nächsten Schritte
 
-Offshore-Windenergie ist die erste abgeschlossene Projektphase. Danach sind Solarenergie, Onshore-Windenergie und Stromlast vorgesehen; den Abschluss bildet der **Day-Ahead-Großhandelspreis für DE-LU** in EUR/MWh. Für das spätere Preismodell sollen Erzeugungs- und Lastprognosen verwendet werden, die ohne Training auf den jeweils vorherzusagenden Zeitraum entstanden sind.
+Als Nächstes kommen Solar- und Onshore-Windenergie, danach der **Day-Ahead-Großhandelspreis für DE-LU** in EUR/MWh. Das Preismodell wird mit Erzeugungs- und Lastprognosen trainiert, die ohne Kenntnis des jeweils vorhergesagten Zeitraums entstanden sind, genau wie im echten Handel.
 
-[README und Forschungsnotebooks auf GitHub ansehen](https://github.com/anatolii-me/DE-DayAhead-PowerForecast)
+[README und Forschungsnotebooks auf GitHub](https://github.com/anatolii-me/DE-DayAhead-PowerForecast)
 '''
 
 [use_case]

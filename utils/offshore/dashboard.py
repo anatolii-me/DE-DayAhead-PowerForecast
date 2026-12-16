@@ -20,7 +20,11 @@ BERLIN_TIMEZONE = "Europe/Berlin"
 MODEL_LABEL = "XGBoost HPO (L1)"
 
 METRIC_ORDER = ["nMAE", "nRMSE", "R²", "Skill score", "MAE (MW)", "P90 error (MW)"]
-WINDOW_ORDER = ["Last year", "All history"]
+WINDOW_ORDER = ["Last year", "All history", "Clean holdout"]
+# First delivery day never used for feature, model or hyperparameter decisions
+# (frozen_selection.json: development_end = 2026-05-14). Earlier days were
+# still forecast out of sample, but they informed the model selection.
+CLEAN_HOLDOUT_START = pd.Timestamp("2026-05-15")
 
 
 class DashboardDataError(RuntimeError):
@@ -44,7 +48,7 @@ class DashboardPaths:
         latest_default = public / "latest_predictions.parquet"
         forward_default = public / "day_ahead_predictions.parquet"
         dataset_candidates = [
-            path for path in (project_root / "data/datasets").glob(
+            path for path in (project_root / "data/datasets/offshore").glob(
                 "offshore_cf_15m_ecmwf14p_engineered_*_to_*.parquet"
             )
             if not path.stem.endswith("_daily_coverage")
@@ -443,7 +447,7 @@ def calculate_period_metrics(predictions: pd.DataFrame) -> dict[str, float | int
 
 
 def metric_windows(predictions: pd.DataFrame) -> pd.DataFrame:
-    """Return metrics for the last year and all evaluated history."""
+    """Return metrics for the last year, all history and the clean holdout."""
     if predictions.empty:
         raise DashboardDataError("The dashboard cannot calculate metrics from an empty frame.")
     # Use full local delivery dates, including 92/100 intervals on DST dates.
@@ -453,6 +457,7 @@ def metric_windows(predictions: pd.DataFrame) -> pd.DataFrame:
     windows: dict[str, pd.DataFrame] = {
         "Last year": predictions.loc[local_days >= latest_day - pd.DateOffset(days=364)],
         "All history": predictions,
+        "Clean holdout": predictions.loc[local_days >= CLEAN_HOLDOUT_START.tz_localize(BERLIN_TIMEZONE)],
     }
     records = []
     for window, frame in windows.items():
@@ -487,10 +492,19 @@ def format_metric(metric: str, value: float | None) -> str:
     return f"{float(value):.3f}"
 
 
+def development_band(predictions: pd.DataFrame) -> tuple[pd.Timestamp, pd.Timestamp] | None:
+    """Berlin-time span of the shown days that precede the clean holdout."""
+    start = predictions.index.min().tz_convert(BERLIN_TIMEZONE)
+    end = CLEAN_HOLDOUT_START.tz_localize(BERLIN_TIMEZONE)
+    return (start, end) if start < end else None
+
+
 def build_forecast_figure(
     predictions: pd.DataFrame, *, dark_mode: bool = False,
     labels: dict[str, str] | None = None,
     forward: pd.DataFrame | None = None,
+    y_rangemode: str = "tozero",
+    shaded_periods: list[tuple[pd.Timestamp, pd.Timestamp, str]] | None = None,
 ) -> go.Figure:
     """Show one chronological forecast series and one observed generation series."""
     if predictions.empty:
@@ -504,8 +518,9 @@ def build_forecast_figure(
         prediction_mw = forward.prediction_mw.reindex(timeline).combine_first(prediction_mw)
     local_time = timeline.tz_convert(BERLIN_TIMEZONE)
     last_day = latest_time.tz_convert(BERLIN_TIMEZONE).normalize()
-    start = last_day - pd.DateOffset(days=6)
+    # The default view is the last three days: D−1, D and the day before.
     end = last_day + pd.DateOffset(days=1)
+    start = end - pd.DateOffset(days=3)
     foreground = "#F3F7F6" if dark_mode else "#1B2524"
     grid = "#263A33" if dark_mode else "#B8C8C0"
     surface = "#182422" if dark_mode else "#FFFFFF"
@@ -554,6 +569,15 @@ def build_forecast_figure(
             showarrow=False, xanchor="right", yanchor="top", xshift=-7, yshift=-5,
             font={"size": 12, "color": foreground},
         )
+    for rank, (x0, x1, name) in enumerate(shaded_periods or (), start=5):
+        # A labelled background band, e.g. days used during model development.
+        band = "#2C3A36" if dark_mode else "#ECEFED"
+        figure.add_vrect(x0=x0, x1=x1, fillcolor=band, opacity=1, line_width=0, layer="below")
+        figure.add_trace(go.Scatter(
+            x=[None], y=[None], mode="markers", name=name, legendrank=rank,
+            marker={"symbol": "square", "size": 12, "color": band, "line": {"color": grid, "width": 1}},
+            hoverinfo="skip", showlegend=True,
+        ))
     figure.add_trace(
         go.Scatter(
             x=local_time,
@@ -589,19 +613,54 @@ def build_forecast_figure(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor=surface,
         font={"color": foreground},
-        dragmode="zoom",
+        # Dragging pans through history; the mouse wheel (scrollZoom) zooms.
+        dragmode="pan",
         showlegend=True,
+    )
+    # Quick-range buttons replace the old full-history range slider. Every
+    # button ends at the last delivery period, wherever the user has panned.
+    first = local_time[0]
+    window_ends = end.strftime("%Y-%m-%d %H:%M:%S")
+
+    def window(start_at: pd.Timestamp) -> list[str]:
+        return [max(start_at, first).strftime("%Y-%m-%d %H:%M:%S"), window_ends]
+
+    range_buttons = [
+        (labels.get("chart_range_3d", "3D"), window(end - pd.DateOffset(days=3))),
+        (labels.get("chart_range_week", "1W"), window(end - pd.DateOffset(days=7))),
+        (labels.get("chart_range_2w", "2W"), window(end - pd.DateOffset(days=14))),
+        (labels.get("chart_range_month", "1M"), window(end - pd.DateOffset(months=1))),
+    ]
+    figure.update_layout(
+        updatemenus=[{
+            "type": "buttons", "direction": "right", "showactive": False,
+            "x": 1, "xanchor": "right", "y": 1.02, "yanchor": "bottom", "pad": {"t": 0, "r": 0},
+            "bgcolor": surface, "bordercolor": grid, "borderwidth": 1,
+            "font": {"color": foreground, "size": 12},
+            "buttons": [{"label": label, "method": "relayout", "args": [{"xaxis.range": span}]}
+                        for label, span in range_buttons]
+            # The chart component moves the current view back to day D on this
+            # button without changing the zoom level.
+            + [{"label": labels.get("chart_range_latest", "Latest"), "method": "skip",
+                "args": [], "name": "latest"}],
+        }],
+        # The chart component keeps panning and zooming inside these limits
+        # and shows between one day and about one month at once.
+        meta={"x_bounds": window(first), "x_min_days": 1, "x_max_days": 31},
+        uirevision="forecast-chart",
     )
     figure.update_xaxes(
         title=None,
         range=[start, end],
-        rangeslider={"visible": True, "thickness": 0.08, "bgcolor": surface, "bordercolor": grid},
+        rangeslider={"visible": False},
         showgrid=True,
         gridcolor=grid,
         tickfont={"color": foreground},
     )
     figure.update_yaxes(
-        title=labels.get("chart_y_axis", "Generation (MW)"), rangemode="tozero",
+        # Keep the vertical scale fixed so dragging only moves along time.
+        fixedrange=True,
+        title=labels.get("chart_y_axis", "Generation (MW)"), rangemode=y_rangemode,
         tickformat=",.0f", gridcolor=grid,
         tickfont={"color": foreground}, title_font={"color": foreground},
     )
