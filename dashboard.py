@@ -335,10 +335,10 @@ def render_offshore(copy: dict, dark: bool, german: bool) -> None:
             if forward.empty:
                 forward = None
         metrics = metric_windows(predictions)
-        nmae_year = metrics.loc[
-            (metrics.window == "Last year") & (metrics.metric == "nMAE"), "value"
+        nmae_clean = metrics.loc[
+            (metrics.window == "Clean holdout") & (metrics.metric == "nMAE"), "value"
         ].iloc[0]
-        accuracy = max(0.0, 1.0 - float(nmae_year))
+        accuracy = max(0.0, 1.0 - float(nmae_clean))
         accuracy_text = f"{accuracy:.1%}"
         if german:
             accuracy_text = accuracy_text.replace(".", ",")
@@ -386,7 +386,7 @@ def render_load(copy: dict, dark: bool, german: bool) -> None:
             forward = forward.loc[forward.index > predictions.prediction_mw.dropna().index.max()]
             forward = None if forward.empty else forward
         metrics = load_dashboard.metric_windows(predictions)
-        mape = metrics.loc[(metrics.window == "Last year") & (metrics.metric == "MAPE"), "value"].iloc[0]
+        mape = metrics.loc[(metrics.window == "Clean holdout") & (metrics.metric == "MAPE"), "value"].iloc[0]
         accuracy = f"{max(0.0, 1.0 - float(mape)):.1%}" if mape is not None and pd.notna(mape) else "—"
         if german:
             accuracy = accuracy.replace(".", ",")
