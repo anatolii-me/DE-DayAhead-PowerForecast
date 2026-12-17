@@ -1,0 +1,14 @@
+{
+  "model": "load",
+  "simulation": false,
+  "issue_day": "2026-12-17",
+  "forecast_day": "2026-12-18",
+  "forecast_status": "weather_unavailable",
+  "fit_mode": null,
+  "fitted_at_utc": null,
+  "model_age_days": null,
+  "training_data_status": "complete",
+  "latest_actual_utc": "2026-12-16 22:45:00+00:00",
+  "last_updated_utc": "2026-12-17 05:17:42.780102+00:00",
+  "failure_reason": "Weather features for 2026-12-18 are incomplete."
+}
