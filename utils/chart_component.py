@@ -129,22 +129,71 @@ function attachControls() {
   });
 }
 
-let pending = null;
+// Below this frame width the quick-range buttons no longer fit beside the
+// legend, so they move under the time axis in two rows.
+const NARROW = 560;
+const NARROW_EXTRA_HEIGHT = 80;   // room for the two button rows
 
-// Draw only while the frame is visible: a chart drawn inside a hidden tab
-// measures its legend text as zero width and the entries overlap.
-function draw() {
-  if (!pending || document.body.clientWidth === 0) return;
-  const {figure, config} = pending;
-  pending = null;
-  const firstDraw = !chart._fullLayout;
-  // Wait for the web font for the same reason.
-  document.fonts.ready.then(() => Plotly.react(chart, figure.data, figure.layout, config)).then(() => {
-    if (firstDraw) attachControls();
-    send("streamlit:setFrameHeight", {height: figure.layout.height || 500});
+function layoutFor(figure, narrow) {
+  const layout = Object.assign({}, figure.layout);
+  const menu = (layout.updatemenus || [])[0];
+  if (!narrow || !menu) return layout;
+  const buttons = menu.buttons;
+  const split = Math.ceil(buttons.length / 2);
+  // Rows hang below the plot area; pad.t clears the two-line date labels.
+  const row = (items, index) => Object.assign({}, menu, {
+    buttons: items, x: 0.5, xanchor: "center", y: 0, yanchor: "top",
+    pad: {t: 44 + index * 32, r: 0, b: 0, l: 0},
   });
+  layout.updatemenus = [row(buttons.slice(0, split), 0), row(buttons.slice(split), 1)];
+  layout.height = (layout.height || 500) + NARROW_EXTRA_HEIGHT;
+  return layout;
 }
-new ResizeObserver(draw).observe(document.body);
+
+// Streamlit measures the width of an element inside a hidden tab as zero and
+// can keep that value after quick tab switches, so the frame (and with it the
+// chart) may be resized to nothing at any moment. Plotly's own "responsive"
+// option would then lay the chart out at zero width. Instead every draw and
+// resize goes through this one queue, which waits while the frame has no
+// width and redraws from the last figure as soon as it has one again.
+let figureState = null;   // {figure, config} of the last render message
+let drawn = null;         // {width, narrow, figure} actually on screen
+let queue = Promise.resolve();
+
+function frameWidth() {
+  return document.body.clientWidth;
+}
+
+function sync() {
+  queue = queue.then(() => {
+    const width = frameWidth();
+    if (!figureState || width === 0) return;   // hidden: try again on the next resize
+    const {figure, config} = figureState;
+    const narrow = width < NARROW;
+    // The chart gets the measured frame width explicitly instead of
+    // Plotly's autosize, whose delayed measurement could land while hidden.
+    if (drawn && drawn.figure === figure && drawn.narrow === narrow) {
+      if (drawn.width === width) return;
+      drawn.width = width;
+      return Plotly.relayout(chart, {width: width});
+    }
+    const layout = Object.assign(layoutFor(figure, narrow), {width: width});
+    const firstDraw = !chart._fullLayout;
+    // Wait for the web font: legend entries are measured when drawn.
+    return document.fonts.ready
+      .then(() => Plotly.react(chart, figure.data, layout, config))
+      .then(() => {
+        drawn = {width: width, narrow: narrow, figure: figure};
+        if (firstDraw) attachControls();
+        send("streamlit:setFrameHeight", {height: layout.height || 500});
+      });
+  }).then(() => {
+    // The frame may have changed size while the chart was being drawn.
+    const width = frameWidth();
+    if (drawn && width > 0 && width !== drawn.width) sync();
+  }).catch((error) => console.error("forecast chart:", error));
+}
+new ResizeObserver(sync).observe(document.body);
 
 window.addEventListener("message", (event) => {
   if (event.data.type !== "streamlit:render") return;
@@ -159,11 +208,16 @@ window.addEventListener("message", (event) => {
   figure.layout.dragmode = false;
   figure.layout.font = Object.assign({family: '"Source Sans 3", "Source Sans Pro", sans-serif'},
                                      figure.layout.font || {});
-  const config = Object.assign(JSON.parse(args.config), {scrollZoom: false, doubleClick: false});
-  pending = {figure: figure, config: config};
+  // Resizing is handled by sync() above, not by Plotly's window listener.
+  const config = Object.assign(JSON.parse(args.config),
+                               {scrollZoom: false, doubleClick: false, responsive: false});
+  figureState = {figure: figure, config: config};
   // Reserve the height before the first draw so the page does not jump.
-  send("streamlit:setFrameHeight", {height: figure.layout.height || 500});
-  draw();
+  const width = frameWidth();
+  if (width > 0) {
+    send("streamlit:setFrameHeight", {height: layoutFor(figure, width < NARROW).height || 500});
+  }
+  sync();
 });
 send("streamlit:componentReady", {apiVersion: 1});
 </script>
@@ -190,6 +244,5 @@ _component = _build_component()
 
 def forecast_chart(figure: go.Figure, *, key: str, config: dict | None = None) -> None:
     """Draw ``figure`` with drag-to-pan, wheel zoom and history limits."""
-    config = {"displaylogo": False, "displayModeBar": False, "scrollZoom": True,
-              "responsive": True, **(config or {})}
+    config = {"displaylogo": False, "displayModeBar": False, "scrollZoom": True, **(config or {})}
     _component(figure=figure.to_json(), config=json.dumps(config), key=key, default=None)

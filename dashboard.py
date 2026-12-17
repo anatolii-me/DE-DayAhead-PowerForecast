@@ -29,12 +29,12 @@ SIMULATION = json.loads((DATA_ROOT / "simulation.json").read_text()) if SIMULATI
 CONTENT_DIR = PROJECT_ROOT / "dashboard_content"
 ASSET_DIR = PROJECT_ROOT / "dashboard_assets"
 METRIC_COPY_KEYS = {
-    "nMAE": "nmae", "nRMSE": "nrmse", "R²": "r2", "Skill score": "skill",
-    "MAE (MW)": "mae_mw", "P90 error (MW)": "p90_mw",
+    "MAE (MW)": "mae_mw", "RMSE (MW)": "rmse_mw", "nMAE": "nmae", "nRMSE": "nrmse",
+    "P90 error (MW)": "p90_mw", "Skill score": "skill", "R²": "r2",
 }
 LOAD_METRIC_COPY_KEYS = {
-    "MAE (MW)": "mae_mw", "RMSE (MW)": "rmse_mw", "MAPE": "mape", "R²": "r2",
-    "Skill score": "skill", "P90 error (MW)": "p90_mw",
+    "MAPE": "mape", "MAE (MW)": "mae_mw", "RMSE (MW)": "rmse_mw", "nMAE": "nmae",
+    "nRMSE": "nrmse", "P90 error (MW)": "p90_mw", "Skill score": "skill", "R²": "r2",
 }
 # Add, remove or reorder forecast sub-tabs here. The matching labels live in
 # dashboard_content/en.toml and de.toml under [forecasting].
@@ -168,6 +168,10 @@ def theme_styles(dark: bool, german: bool) -> str:
         padding-left: 32px; background-repeat: no-repeat; background-position: 5px center;
         background-size: 20px 16px;
       }}
+      /* Streamlit sizes a component frame from a width it measured, and a
+         frame inside a hidden tab can keep a stale or invalid width after
+         quick tab switches. The chart frame simply fills its column. */
+      iframe[title="utils.chart_component.forecast_chart"] {{ width: 100% !important; }}
       .stTabs [data-baseweb="tab-list"] {{
         background: var(--dash-panel); border: 1px solid var(--dash-border);
         border-radius: 11px; padding: 0.2rem 0.35rem; gap: 0.25rem;
@@ -182,6 +186,10 @@ def theme_styles(dark: bool, german: bool) -> str:
       .accuracy-number {{ font-size: clamp(2.25rem, 5vw, 3.8rem); font-weight: 750;
         color: var(--dash-accent); letter-spacing: -0.035em; line-height: 1.12; }}
       .accuracy-label {{ font-size: 1.08rem; font-weight: 650; color: var(--dash-text); }}
+      .headline-stats {{ display: flex; flex-wrap: wrap; align-items: stretch; gap: 1rem 2.4rem;
+        margin-bottom: 0.6rem; }}
+      .headline-skill {{ padding-left: 2.4rem; border-left: 1px solid var(--dash-border); }}
+      .headline-skill .accuracy-number {{ color: var(--dash-text); }}
       .dash-note {{ font-size: 0.86rem; color: var(--dash-muted); line-height: 1.5; }}
       .metric-wrap {{ overflow-x: auto; width: 100%; }}
       .metric-table {{ border-collapse: collapse; width: 100%; table-layout: fixed;
@@ -216,6 +224,8 @@ def theme_styles(dark: bool, german: bool) -> str:
         .st-key-info-panel, .st-key-example-panel {{ padding: 1.05rem 0.9rem; }}
         .st-key-dashboard_settings {{ top: 1.05rem; right: 0.9rem; }}
         .metric-table {{ min-width: 540px; }}
+        .headline-stats {{ flex-direction: column; }}
+        .headline-skill {{ padding: 1rem 0 0; border-left: 0; border-top: 1px solid var(--dash-border); }}
       }}
     </style>
     """
@@ -316,6 +326,38 @@ def hero_refit_text(copy: dict) -> str:
     return f"<p class='dash-note'>{html.escape(content)}</p>"
 
 
+def clean_holdout_value(metrics: pd.DataFrame, metric: str) -> float | None:
+    value = metrics.loc[(metrics.window == "Clean holdout") & (metrics.metric == metric), "value"].iloc[0]
+    return None if value is None or pd.isna(value) else float(value)
+
+
+def accuracy_headline(metrics: pd.DataFrame, text: dict, german: bool) -> str:
+    """Headline accuracy (100% − nMAE) and, beside it, the error reduction
+    against the naive weekly forecast (the skill score), both on the clean holdout."""
+    def percent(value: float, digits: int) -> str:
+        formatted = f"{value:.{digits}%}"
+        return formatted.replace(".", ",") if german else formatted
+
+    nmae = clean_holdout_value(metrics, "nMAE")
+    skill = clean_holdout_value(metrics, "Skill score")
+    accuracy = percent(max(0.0, 1.0 - nmae), 1) if nmae is not None else "—"
+    blocks = [
+        "<div class='headline-stat'>"
+        f"<div class='accuracy-label'>{html.escape(text['accuracy_prefix'])}</div>"
+        f"<div class='accuracy-number'>{accuracy}</div>"
+        f"<div class='accuracy-label'>{html.escape(text['accuracy_suffix'])}</div></div>"
+    ]
+    # Only shown when the model actually beats the naive forecast.
+    if skill is not None and skill > 0:
+        blocks.append(
+            "<div class='headline-stat headline-skill'>"
+            f"<div class='accuracy-label'>{html.escape(text['skill_prefix'])}</div>"
+            f"<div class='accuracy-number'>{percent(skill, 0)}</div>"
+            f"<div class='accuracy-label'>{html.escape(text['skill_suffix'])}</div></div>"
+        )
+    return f"<div class='headline-stats'>{''.join(blocks)}</div>"
+
+
 def render_offshore(copy: dict, dark: bool, german: bool) -> None:
     with st.container(key="offshore-panel"):
         try:
@@ -335,19 +377,7 @@ def render_offshore(copy: dict, dark: bool, german: bool) -> None:
             if forward.empty:
                 forward = None
         metrics = metric_windows(predictions)
-        nmae_clean = metrics.loc[
-            (metrics.window == "Clean holdout") & (metrics.metric == "nMAE"), "value"
-        ].iloc[0]
-        accuracy = max(0.0, 1.0 - float(nmae_clean))
-        accuracy_text = f"{accuracy:.1%}"
-        if german:
-            accuracy_text = accuracy_text.replace(".", ",")
-        st.markdown(
-            f"<div class='accuracy-label'>{html.escape(copy['offshore']['accuracy_prefix'])}</div>"
-            f"<div class='accuracy-number'>{accuracy_text}</div>"
-            f"<div class='accuracy-label'>{html.escape(copy['offshore']['accuracy_suffix'])}</div>",
-            unsafe_allow_html=True,
-        )
+        st.markdown(accuracy_headline(metrics, copy["offshore"], german), unsafe_allow_html=True)
         st.markdown(f"<p class='dash-note'>{html.escape(copy['offshore']['accuracy_note'])}</p>",
                     unsafe_allow_html=True)
         st.subheader(copy["offshore"]["chart_title"])
@@ -386,16 +416,7 @@ def render_load(copy: dict, dark: bool, german: bool) -> None:
             forward = forward.loc[forward.index > predictions.prediction_mw.dropna().index.max()]
             forward = None if forward.empty else forward
         metrics = load_dashboard.metric_windows(predictions)
-        mape = metrics.loc[(metrics.window == "Clean holdout") & (metrics.metric == "MAPE"), "value"].iloc[0]
-        accuracy = f"{max(0.0, 1.0 - float(mape)):.1%}" if mape is not None and pd.notna(mape) else "—"
-        if german:
-            accuracy = accuracy.replace(".", ",")
-        st.markdown(
-            f"<div class='accuracy-label'>{html.escape(text['accuracy_prefix'])}</div>"
-            f"<div class='accuracy-number'>{accuracy}</div>"
-            f"<div class='accuracy-label'>{html.escape(text['accuracy_suffix'])}</div>",
-            unsafe_allow_html=True,
-        )
+        st.markdown(accuracy_headline(metrics, text, german), unsafe_allow_html=True)
         st.markdown(f"<p class='dash-note'>{html.escape(text['accuracy_note'])}</p>", unsafe_allow_html=True)
         st.subheader(text["chart_title"])
         development = load_dashboard.development_period(predictions)

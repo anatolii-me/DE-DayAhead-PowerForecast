@@ -19,7 +19,8 @@ import plotly.graph_objects as go
 BERLIN_TIMEZONE = "Europe/Berlin"
 MODEL_LABEL = "XGBoost HPO (L1)"
 
-METRIC_ORDER = ["nMAE", "nRMSE", "R²", "Skill score", "MAE (MW)", "P90 error (MW)"]
+# Percentage metrics first, then errors in MW, then R².
+METRIC_ORDER = ["nMAE", "nRMSE", "Skill score", "MAE (MW)", "RMSE (MW)", "P90 error (MW)", "R²"]
 WINDOW_ORDER = ["Last year", "All history", "Clean holdout"]
 # First delivery day never used for feature, model or hyperparameter decisions
 # (frozen_selection.json: development_end = 2026-05-14). Earlier days were
@@ -407,6 +408,7 @@ def calculate_period_metrics(predictions: pd.DataFrame) -> dict[str, float | int
             "R²": None,
             "Skill score": None,
             "MAE (MW)": None,
+            "RMSE (MW)": None,
             "P90 error (MW)": None,
             "observations": 0,
             "baseline_observations": 0,
@@ -440,6 +442,7 @@ def calculate_period_metrics(predictions: pd.DataFrame) -> dict[str, float | int
         "R²": r_squared,
         "Skill score": skill,
         "MAE (MW)": float(np.mean(np.abs(mw_error))),
+        "RMSE (MW)": float(np.sqrt(np.mean(mw_error**2))),
         "P90 error (MW)": float(np.quantile(np.abs(mw_error), 0.9)),
         "observations": int(len(scored)),
         "baseline_observations": int(len(paired)),
@@ -489,7 +492,8 @@ def format_metric(metric: str, value: float | None) -> str:
         return f"{float(value):.3f}"
     if metric.endswith("(MW)"):
         return f"{float(value):,.0f} MW"
-    return f"{float(value):.3f}"
+    # nMAE and nRMSE: share of installed capacity, shown as a percentage.
+    return f"{float(value):.2%}"
 
 
 def development_band(predictions: pd.DataFrame) -> tuple[pd.Timestamp, pd.Timestamp] | None:
@@ -571,7 +575,9 @@ def build_forecast_figure(
         )
     for rank, (x0, x1, name) in enumerate(shaded_periods or (), start=5):
         # A labelled background band, e.g. days used during model development.
-        band = "#2C3A36" if dark_mode else "#ECEFED"
+        # Warm amber, unlike the green refit and delivery bands: these days
+        # informed model choices, so their scores are optimistic.
+        band = "#3B3524" if dark_mode else "#FBF0D9"
         figure.add_vrect(x0=x0, x1=x1, fillcolor=band, opacity=1, line_width=0, layer="below")
         figure.add_trace(go.Scatter(
             x=[None], y=[None], mode="markers", name=name, legendrank=rank,

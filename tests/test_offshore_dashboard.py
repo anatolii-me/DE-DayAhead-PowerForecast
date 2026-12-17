@@ -64,8 +64,35 @@ class OffshoreDashboardTests(unittest.TestCase):
         self.assertAlmostEqual(metrics["nMAE"], 2 / 30)
         self.assertAlmostEqual(metrics["nRMSE"], np.sqrt(2 / 300))
         self.assertAlmostEqual(metrics["Skill score"], 0.6)
+        self.assertAlmostEqual(metrics["MAE (MW)"], 2000 / 3)
+        self.assertAlmostEqual(metrics["RMSE (MW)"], np.sqrt(2_000_000 / 3))
         self.assertEqual(metrics["observations"], 3)
         self.assertEqual(metrics["baseline_observations"], 3)
+
+    def test_metric_tables_use_the_published_order(self) -> None:
+        from utils.load import dashboard as load_dashboard
+        from utils.offshore import dashboard as offshore_dashboard
+
+        self.assertEqual(offshore_dashboard.METRIC_ORDER,
+                         ["nMAE", "nRMSE", "Skill score", "MAE (MW)", "RMSE (MW)", "P90 error (MW)", "R²"])
+        self.assertEqual(load_dashboard.METRIC_ORDER,
+                         ["MAPE"] + offshore_dashboard.METRIC_ORDER)
+
+    def test_load_metrics_normalise_by_mean_actual_load(self) -> None:
+        from utils.load import dashboard as load_dashboard
+
+        frame = pd.DataFrame({
+            "actual_mw": [40_000.0, 60_000.0],
+            "prediction_mw": [42_000.0, 57_000.0],
+            "weekly_persistence_mw": [44_000.0, 50_000.0],
+        })
+        metrics = load_dashboard.period_metrics(frame)
+
+        self.assertAlmostEqual(metrics["MAE (MW)"], 2500)
+        self.assertAlmostEqual(metrics["nMAE"], 2500 / 50_000)
+        self.assertAlmostEqual(metrics["nRMSE"], np.sqrt((2000**2 + 3000**2) / 2) / 50_000)
+        self.assertAlmostEqual(metrics["MAPE"], (0.05 + 0.05) / 2)
+        self.assertAlmostEqual(metrics["Skill score"], 1 - 2500 / 7000)
 
     def test_weekly_baseline_uses_same_local_time_across_dst(self) -> None:
         index = pd.DatetimeIndex([pd.Timestamp("2026-03-29 01:00:00+00:00")])
@@ -145,7 +172,7 @@ class OffshoreDashboardTests(unittest.TestCase):
             self.assertAlmostEqual(predictions.actual_mw.iloc[-1], actual[-1] * 12_000)
 
             windows = metric_windows(predictions)
-            self.assertEqual(len(windows), 18)  # 6 metrics x 3 windows
+            self.assertEqual(len(windows), 21)  # 7 metrics x 3 windows
             self.assertNotIn("colour_score", windows.columns)
             figure = build_forecast_figure(predictions)
             self.assertEqual(len(figure.data), 2)

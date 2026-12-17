@@ -18,7 +18,8 @@ from utils.offshore.dashboard import (
 
 PUBLIC = Path("dashboard_data/load")
 HISTORY_LOAD = Path("data/raw_data/load_model/load_actual_2024-03-14_to_2026-11-17.parquet")
-METRIC_ORDER = ["MAE (MW)", "RMSE (MW)", "MAPE", "R²", "Skill score", "P90 error (MW)"]
+# Percentage metrics first, then errors in MW, then R².
+METRIC_ORDER = ["MAPE", "nMAE", "nRMSE", "Skill score", "MAE (MW)", "RMSE (MW)", "P90 error (MW)", "R²"]
 # Days before the clean holdout were used for feature selection and tuning.
 DEVELOPMENT = "development"
 
@@ -124,6 +125,11 @@ def period_metrics(frame: pd.DataFrame) -> dict:
     actual = scored.actual_mw.to_numpy(dtype=float)
     error = scored.prediction_mw.to_numpy(dtype=float) - actual
     absolute = np.abs(error)
+    mae = float(absolute.mean())
+    rmse = float(np.sqrt(np.mean(error ** 2)))
+    # Load has no installed capacity, so nMAE and nRMSE are normalised by the
+    # mean actual load of the same window (nMAE is then the volume-weighted MAPE).
+    mean_load = float(actual.mean())
     centered = float(np.sum((actual - actual.mean()) ** 2))
     paired = scored.dropna(subset=["weekly_persistence_mw"])
     skill = None
@@ -132,12 +138,14 @@ def period_metrics(frame: pd.DataFrame) -> dict:
         model = float(np.mean(np.abs(paired.prediction_mw - paired.actual_mw)))
         skill = 1 - model / baseline if baseline > 0 else None
     return {
-        "MAE (MW)": float(absolute.mean()),
-        "RMSE (MW)": float(np.sqrt(np.mean(error ** 2))),
         "MAPE": float(np.mean(absolute / actual)),
-        "R²": float(1 - np.sum(error ** 2) / centered) if centered > 0 else None,
-        "Skill score": skill,
+        "MAE (MW)": mae,
+        "RMSE (MW)": rmse,
+        "nMAE": mae / mean_load,
+        "nRMSE": rmse / mean_load,
         "P90 error (MW)": float(np.quantile(absolute, 0.9)),
+        "Skill score": skill,
+        "R²": float(1 - np.sum(error ** 2) / centered) if centered > 0 else None,
         "observations": int(len(scored)),
     }
 
@@ -166,7 +174,7 @@ def format_metric(metric: str, value) -> str:
         return "—"
     if metric == "Skill score":
         return f"{float(value):+.1%}"
-    if metric == "MAPE":
+    if metric in {"MAPE", "nMAE", "nRMSE"}:
         return f"{float(value):.2%}"
     if metric == "R²":
         return f"{float(value):.3f}"
