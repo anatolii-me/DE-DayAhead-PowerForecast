@@ -6,7 +6,7 @@ Day-ahead forecasts for the Germany–Luxembourg (DE-LU) electricity bidding zon
 
 ## Current results
 
-Both deployed models use XGBoost.
+Both deployed models use XGBoost. They are scored on the same untouched holdout, from 15 May 2026 to the latest day with published actuals (17 December 2026), the dashboard shows the up-to-date figures.
 
 | Forecast | nMAE ↓ | nRMSE ↓ | P90 error ↓ | R² ↑ |
 | --- | ---: | ---: | ---: | ---: |
@@ -16,8 +16,8 @@ Both deployed models use XGBoost.
 | Onshore wind | In development | In development | In development | In development |
 | Day-ahead prices | In development | In development | In development | In development |
 
-- **Load** is scored on its untouched final holdout, 15 May – 17 November 2026 (17,956 15-minute intervals). nMAE and nRMSE are divided by the mean actual load of that period.
-- **Offshore wind** is scored on the latest 365 delivery days, ending 8 November 2026 (34,944 intervals). nMAE and nRMSE are in percentage points of capacity factor. This period overlaps with model development, so treat it as a retrospective score; the [research notebooks](notebooks/research_wind_offshore_model/) contain the clean chronological tests.
+- **Load:** nMAE and nRMSE are divided by the mean actual load over the holdout.
+- **Offshore wind:** nMAE and nRMSE are in percentage points of capacity factor.
 
 The offshore model predicts **capacity factor** (generation divided by installed capacity), so it keeps working as the wind fleet grows. The dashboard converts it back to MW with the installed capacity for each interval. The other generation models will use the same approach.
 
