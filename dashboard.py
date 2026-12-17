@@ -327,7 +327,10 @@ def hero_refit_text(copy: dict) -> str:
 
 
 def clean_holdout_value(metrics: pd.DataFrame, metric: str) -> float | None:
-    value = metrics.loc[(metrics.window == "Clean holdout") & (metrics.metric == metric), "value"].iloc[0]
+    values = metrics.loc[(metrics.window == "Clean holdout") & (metrics.metric == metric), "value"]
+    if values.empty:
+        return None
+    value = values.iloc[0]
     return None if value is None or pd.isna(value) else float(value)
 
 
