@@ -42,10 +42,10 @@
     "doy_sin",
     "doy_cos"
   ],
-  "fitted_at_utc": "2026-12-17 06:05:48.392080+00:00",
-  "training_start_utc": "2025-12-16 23:00:00+00:00",
-  "training_end_exclusive_utc": "2026-12-16 23:00:00+00:00",
+  "fitted_at_utc": "2026-12-18 09:36:52.704417+00:00",
+  "training_start_utc": "2025-12-17 23:00:00+00:00",
+  "training_end_exclusive_utc": "2026-12-17 23:00:00+00:00",
   "train_rows": 35040,
   "dropped_train_days": [],
-  "model_sha256": "8d58785e14ed685d4a7b663f64d28ec243bc011acf09396db3d73c03e2e4c314"
+  "model_sha256": "10cb29b7d759aa90a9c899482871a0d9232a01eaaf7b055d7f8ca395c69e1bea"
 }

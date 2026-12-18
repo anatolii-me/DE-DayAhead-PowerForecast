@@ -1,22 +1,22 @@
 {
   "issue_day": "2026-12-18",
   "forecast_day": "2026-12-19",
-  "started_at_utc": "2026-12-18 09:03:04.977185+00:00",
+  "started_at_utc": "2026-12-18 09:34:14.734612+00:00",
   "retry_minutes": 15,
   "cutoff_local": "11:30 Europe/Berlin",
   "attempts": [
     {
       "source": "ECMWF midnight run",
-      "at_utc": "2026-12-18 09:05:17.892805+00:00",
+      "at_utc": "2026-12-18 09:36:47.696189+00:00",
       "outcome": "complete"
     },
     {
       "source": "ENTSO-E display actuals",
-      "at_utc": "2026-12-18 09:05:19.586734+00:00",
-      "outcome": "received 38 completed intraday intervals"
+      "at_utc": "2026-12-18 09:36:53.040875+00:00",
+      "outcome": "received 41 completed intraday intervals"
     }
   ],
-  "completed_at_utc": "2026-12-18 09:05:31.187009+00:00",
+  "completed_at_utc": "2026-12-18 09:37:05.850358+00:00",
   "simulation": false,
   "source_events": [
     {
@@ -57,15 +57,15 @@
     {
       "source": "generation",
       "day": "2026-12-17",
-      "status": "received 95/96"
+      "status": "received 96/96"
     }
   ],
   "result": "issued",
-  "fit_mode": "reused",
-  "training_data_status": "ENTSO-E generation incomplete",
-  "model_fitted_at_utc": "2026-12-17 06:05:48.392080+00:00",
-  "training_start_utc": "2025-12-16 23:00:00+00:00",
-  "training_end_exclusive_utc": "2026-12-16 23:00:00+00:00",
+  "fit_mode": "fresh",
+  "training_data_status": "complete",
+  "model_fitted_at_utc": "2026-12-18 09:36:52.704417+00:00",
+  "training_start_utc": "2025-12-17 23:00:00+00:00",
+  "training_end_exclusive_utc": "2026-12-17 23:00:00+00:00",
   "train_rows": 35040,
   "dropped_train_days": [],
   "failure_reason": null
