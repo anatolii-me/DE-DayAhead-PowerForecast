@@ -9,6 +9,6 @@
   "model_age_days": null,
   "training_data_status": "ENTSO-E load for 2026-12-17 incomplete",
   "latest_actual_utc": "2026-12-17 22:45:00+00:00",
-  "last_updated_utc": "2026-12-18 05:05:16.875383+00:00",
+  "last_updated_utc": "2026-12-18 05:35:48.172832+00:00",
   "failure_reason": "Weather features for 2026-12-19 are incomplete."
 }
