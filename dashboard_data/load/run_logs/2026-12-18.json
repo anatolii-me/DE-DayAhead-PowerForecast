@@ -1,7 +1,7 @@
 {
   "issue_day": "2026-12-18",
   "forecast_day": "2026-12-19",
-  "started_at_utc": "2026-12-18 07:02:44.373815+00:00",
+  "started_at_utc": "2026-12-18 07:34:00.148534+00:00",
   "simulation": false,
   "result": "issued",
   "fit_mode": "reused",
@@ -10,28 +10,43 @@
     {
       "source": "load",
       "day": "2026-12-11",
-      "status": "HTTPError"
+      "status": "received 96/96"
     },
     {
       "source": "load",
       "day": "2026-12-12",
-      "status": "HTTPError"
+      "status": "received 96/96"
     },
     {
       "source": "load",
       "day": "2026-12-13",
-      "status": "HTTPError"
+      "status": "received 96/96"
     },
     {
       "source": "load",
       "day": "2026-12-14",
-      "status": "paused after repeated errors"
+      "status": "received 96/96"
+    },
+    {
+      "source": "load",
+      "day": "2026-12-15",
+      "status": "received 96/96"
+    },
+    {
+      "source": "load",
+      "day": "2026-12-16",
+      "status": "received 96/96"
+    },
+    {
+      "source": "load",
+      "day": "2026-12-17",
+      "status": "received 95/96"
     },
     {
       "source": "load display",
       "day": "2026-12-18",
-      "status": "HTTPError"
+      "status": "received 28 completed intervals"
     }
   ],
-  "completed_at_utc": "2026-12-18 07:03:40.253689+00:00"
+  "completed_at_utc": "2026-12-18 07:36:16.063784+00:00"
 }
