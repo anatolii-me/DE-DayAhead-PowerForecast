@@ -1,7 +1,7 @@
 {
   "issue_day": "2026-12-18",
   "forecast_day": "2026-12-19",
-  "started_at_utc": "2026-12-18 06:03:14.296254+00:00",
+  "started_at_utc": "2026-12-18 06:33:49.569200+00:00",
   "simulation": false,
   "result": "issued",
   "fit_mode": "reused",
@@ -43,15 +43,10 @@
       "status": "received 95/96"
     },
     {
-      "source": "weather",
-      "day": "2026-12-19",
-      "status": "updated"
-    },
-    {
       "source": "load display",
       "day": "2026-12-18",
-      "status": "received 22 completed intervals"
+      "status": "received 24 completed intervals"
     }
   ],
-  "completed_at_utc": "2026-12-18 06:05:51.967302+00:00"
+  "completed_at_utc": "2026-12-18 06:35:32.186261+00:00"
 }

@@ -8,7 +8,7 @@
   "fitted_at_utc": "2026-12-17 06:06:21.040937+00:00",
   "model_age_days": 1,
   "training_data_status": "ENTSO-E load for 2026-12-17 incomplete",
-  "latest_actual_utc": "2026-12-18 04:15:00+00:00",
-  "last_updated_utc": "2026-12-18 06:05:51.967302+00:00",
+  "latest_actual_utc": "2026-12-18 04:45:00+00:00",
+  "last_updated_utc": "2026-12-18 06:35:32.186261+00:00",
   "failure_reason": null
 }
