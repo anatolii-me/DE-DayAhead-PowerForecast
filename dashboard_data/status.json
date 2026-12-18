@@ -1,9 +1,9 @@
 {
   "simulation": false,
   "issue_day": "2026-12-18",
-  "last_updated_utc": "2026-12-18 08:36:11.543262+00:00",
+  "last_updated_utc": "2026-12-18 09:05:31.187009+00:00",
   "fitted_at_utc": "2026-12-17 06:05:48.392080+00:00",
-  "latest_actual_utc": "2026-12-18 07:45:00+00:00",
+  "latest_actual_utc": "2026-12-18 08:15:00+00:00",
   "forecast_day": "2026-12-19",
   "forecast_status": "issued",
   "fit_mode": "reused",
