@@ -1,10 +1,10 @@
 {
   "issue_day": "2026-12-18",
   "forecast_day": "2026-12-19",
-  "started_at_utc": "2026-12-18 09:03:14.553182+00:00",
+  "started_at_utc": "2026-12-18 09:34:05.173395+00:00",
   "simulation": false,
   "result": "issued",
-  "fit_mode": "reused",
+  "fit_mode": "fresh",
   "failure_reason": null,
   "source_events": [
     {
@@ -40,13 +40,13 @@
     {
       "source": "load",
       "day": "2026-12-17",
-      "status": "received 95/96"
+      "status": "received 96/96"
     },
     {
       "source": "load display",
       "day": "2026-12-18",
-      "status": "received 34 completed intervals"
+      "status": "received 36 completed intervals"
     }
   ],
-  "completed_at_utc": "2026-12-18 09:05:42.978031+00:00"
+  "completed_at_utc": "2026-12-18 09:37:36.619292+00:00"
 }
