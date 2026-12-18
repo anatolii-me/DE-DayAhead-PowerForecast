@@ -3,12 +3,12 @@
   "simulation": false,
   "issue_day": "2026-12-18",
   "forecast_day": "2026-12-19",
-  "forecast_status": "weather_unavailable",
-  "fit_mode": null,
-  "fitted_at_utc": null,
-  "model_age_days": null,
+  "forecast_status": "issued",
+  "fit_mode": "reused",
+  "fitted_at_utc": "2026-12-17 06:06:21.040937+00:00",
+  "model_age_days": 1,
   "training_data_status": "ENTSO-E load for 2026-12-17 incomplete",
-  "latest_actual_utc": "2026-12-17 22:45:00+00:00",
-  "last_updated_utc": "2026-12-18 05:35:48.172832+00:00",
-  "failure_reason": "Weather features for 2026-12-19 are incomplete."
+  "latest_actual_utc": "2026-12-18 04:15:00+00:00",
+  "last_updated_utc": "2026-12-18 06:05:51.967302+00:00",
+  "failure_reason": null
 }
