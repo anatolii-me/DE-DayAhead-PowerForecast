@@ -1,22 +1,22 @@
 {
   "issue_day": "2026-12-18",
   "forecast_day": "2026-12-19",
-  "started_at_utc": "2026-12-18 07:33:59.133098+00:00",
+  "started_at_utc": "2026-12-18 08:03:05.932559+00:00",
   "retry_minutes": 15,
   "cutoff_local": "11:30 Europe/Berlin",
   "attempts": [
     {
       "source": "ECMWF midnight run",
-      "at_utc": "2026-12-18 07:35:36.641745+00:00",
+      "at_utc": "2026-12-18 08:05:16.732946+00:00",
       "outcome": "complete"
     },
     {
       "source": "ENTSO-E display actuals",
-      "at_utc": "2026-12-18 07:35:37.939620+00:00",
-      "outcome": "received 32 completed intraday intervals"
+      "at_utc": "2026-12-18 08:05:17.919325+00:00",
+      "outcome": "ReadTimeout"
     }
   ],
-  "completed_at_utc": "2026-12-18 07:35:50.603163+00:00",
+  "completed_at_utc": "2026-12-18 08:05:48.204055+00:00",
   "simulation": false,
   "source_events": [
     {
@@ -32,32 +32,22 @@
     {
       "source": "generation",
       "day": "2026-12-12",
-      "status": "received 96/96"
+      "status": "ReadTimeout"
     },
     {
       "source": "generation",
       "day": "2026-12-13",
-      "status": "received 96/96"
+      "status": "ReadTimeout"
     },
     {
       "source": "generation",
       "day": "2026-12-14",
-      "status": "received 96/96"
+      "status": "ReadTimeout"
     },
     {
       "source": "generation",
       "day": "2026-12-15",
-      "status": "received 96/96"
-    },
-    {
-      "source": "generation",
-      "day": "2026-12-16",
-      "status": "received 96/96"
-    },
-    {
-      "source": "generation",
-      "day": "2026-12-17",
-      "status": "received 95/96"
+      "status": "paused after repeated errors; retry next run"
     }
   ],
   "result": "issued",
