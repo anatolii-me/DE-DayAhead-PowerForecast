@@ -1,13 +1,13 @@
 {
   "simulation": false,
   "issue_day": "2026-12-19",
-  "last_updated_utc": "2026-12-19 05:35:48.383176+00:00",
-  "fitted_at_utc": "2026-12-18 09:36:52.704417+00:00",
-  "latest_actual_utc": "2026-12-18 09:00:00+00:00",
+  "last_updated_utc": "2026-12-19 06:06:46.408738+00:00",
+  "fitted_at_utc": "2026-12-19 06:06:25.293531+00:00",
+  "latest_actual_utc": "2026-12-19 05:15:00+00:00",
   "forecast_day": "2026-12-20",
-  "forecast_status": "weather_unavailable",
-  "fit_mode": null,
-  "model_age_days": null,
-  "training_data_status": "ENTSO-E generation incomplete",
-  "failure_reason": "The current ECMWF midnight run is unavailable; retry within the morning window."
+  "forecast_status": "issued",
+  "fit_mode": "fresh",
+  "model_age_days": 0,
+  "training_data_status": "complete",
+  "failure_reason": null
 }

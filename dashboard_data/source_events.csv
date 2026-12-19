@@ -1,6 +1,9 @@
 source,day,status
 capacity,2026-12-19,updated
-generation,2026-12-12,HTTPError
-generation,2026-12-13,ReadTimeout
-generation,2026-12-14,HTTPError
-generation,2026-12-15,paused after repeated errors; retry next run
+generation,2026-12-12,received 96/96
+generation,2026-12-13,received 96/96
+generation,2026-12-14,received 96/96
+generation,2026-12-15,received 96/96
+generation,2026-12-16,received 96/96
+generation,2026-12-17,received 96/96
+generation,2026-12-18,received 96/96
