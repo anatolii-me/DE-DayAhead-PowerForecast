@@ -2,8 +2,8 @@
 
 ## In Progress
 
-### Energy Load Model
-- [ ] Prepare an initial dataset for training, based on calendar features and temperature
+### Solar Model
+- [ ] Prepare an initial dataset for training, based on calendar and weather features
 
 ---
 
