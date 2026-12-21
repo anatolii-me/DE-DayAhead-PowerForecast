@@ -9,6 +9,6 @@
   "model_age_days": null,
   "training_data_status": "complete",
   "latest_actual_utc": "2026-12-20 22:45:00+00:00",
-  "last_updated_utc": "2026-12-21 05:06:01.514144+00:00",
+  "last_updated_utc": "2026-12-21 05:37:05.304145+00:00",
   "failure_reason": "Weather features for 2026-12-22 are incomplete."
 }
