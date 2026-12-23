@@ -1,16 +1,16 @@
 {
   "issue_day": "2026-12-23",
   "forecast_day": "2026-12-24",
-  "started_at_utc": "2026-12-23 05:33:59.272373+00:00",
+  "started_at_utc": "2026-12-23 06:02:56.542148+00:00",
   "simulation": false,
-  "result": "weather_unavailable",
-  "fit_mode": null,
-  "failure_reason": "Weather features for 2026-12-24 are incomplete.",
+  "result": "issued",
+  "fit_mode": "fresh",
+  "failure_reason": null,
   "source_events": [
     {
       "source": "load",
       "day": "2026-12-16",
-      "status": "received 96/96"
+      "status": "HTTPError"
     },
     {
       "source": "load",
@@ -30,7 +30,7 @@
     {
       "source": "load",
       "day": "2026-12-20",
-      "status": "HTTPError"
+      "status": "received 96/96"
     },
     {
       "source": "load",
@@ -45,8 +45,13 @@
     {
       "source": "weather",
       "day": "2026-12-24",
-      "status": "OpenMeteoRequestsError"
+      "status": "updated"
+    },
+    {
+      "source": "load display",
+      "day": "2026-12-23",
+      "status": "received 22 completed intervals"
     }
   ],
-  "completed_at_utc": "2026-12-23 05:37:07.430470+00:00"
+  "completed_at_utc": "2026-12-23 06:07:38.193887+00:00"
 }
