@@ -1,17 +1,22 @@
 {
   "issue_day": "2026-12-27",
   "forecast_day": "2026-12-28",
-  "started_at_utc": "2026-12-27 05:34:02.994129+00:00",
+  "started_at_utc": "2026-12-27 06:03:22.795983+00:00",
   "retry_minutes": 15,
   "cutoff_local": "11:30 Europe/Berlin",
   "attempts": [
     {
       "source": "ECMWF midnight run",
-      "at_utc": "2026-12-27 05:36:44.807816+00:00",
-      "outcome": "ValueError"
+      "at_utc": "2026-12-27 06:06:07.198622+00:00",
+      "outcome": "complete"
+    },
+    {
+      "source": "ENTSO-E display actuals",
+      "at_utc": "2026-12-27 06:06:08.274370+00:00",
+      "outcome": "HTTPError"
     }
   ],
-  "completed_at_utc": "2026-12-27 05:36:45.251951+00:00",
+  "completed_at_utc": "2026-12-27 06:06:13.883334+00:00",
   "simulation": false,
   "source_events": [
     {
@@ -22,12 +27,12 @@
     {
       "source": "generation",
       "day": "2026-12-20",
-      "status": "HTTPError"
+      "status": "ReadTimeout"
     },
     {
       "source": "generation",
       "day": "2026-12-21",
-      "status": "received 96/96"
+      "status": "ReadTimeout"
     },
     {
       "source": "generation",
@@ -37,31 +42,31 @@
     {
       "source": "generation",
       "day": "2026-12-23",
-      "status": "received 96/96"
+      "status": "HTTPError"
     },
     {
       "source": "generation",
       "day": "2026-12-24",
-      "status": "received 96/96"
+      "status": "HTTPError"
     },
     {
       "source": "generation",
       "day": "2026-12-25",
-      "status": "received 96/96"
+      "status": "HTTPError"
     },
     {
       "source": "generation",
       "day": "2026-12-26",
-      "status": "HTTPError"
+      "status": "paused after repeated errors; retry next run"
     }
   ],
-  "result": "weather_unavailable",
-  "fit_mode": null,
+  "result": "issued",
+  "fit_mode": "reused",
   "training_data_status": "ENTSO-E generation incomplete",
   "model_fitted_at_utc": "2026-12-26 06:06:10.436369+00:00",
   "training_start_utc": "2025-12-25 23:00:00+00:00",
   "training_end_exclusive_utc": "2026-12-25 23:00:00+00:00",
   "train_rows": 35040,
   "dropped_train_days": [],
-  "failure_reason": "The current ECMWF midnight run is unavailable; retry within the morning window."
+  "failure_reason": null
 }
