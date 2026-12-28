@@ -44,9 +44,11 @@ A GitHub Actions workflow (`offshore-daily.yml`) runs every day and combines ECM
 
 Historical scores on the dashboard use the currently available ENTSO-E data, which may include later corrections. Issued forecasts are never overwritten.
 
-### Data integrity
+### Data as of the forecast day
 
-ENTSO-E sometimes revises actuals months later, while the daily jobs re-request only the last seven days. `data-integrity.yml` therefore compares the cached load and offshore generation with the published values every Sunday (last 13 months; offshore from 12 June 2026). It changes nothing and turns red when a day was revised materially. To accept load revisions, run it manually with `apply`: it updates the cache, refits the retrospective load forecasts trained on revised days, and records before/after scores in `dashboard_data/load/revisions/`. Issued forecasts are never refitted.
+ENTSO-E replaces provisional actuals about three months later: September 2026 load changed by up to 5 GW on 10 December 2026. Once a day, before the forecast, each model job therefore re-downloads the ENTSO-E actuals of its whole training window. A revision is used from the day it is first published and logged in `revisions/`; whatever ENTSO-E does not return keeps its last cached value. Saved forecasts are never recomputed with later revisions, only their scores follow the current actuals. `data-integrity.yml` controls the caches every Sunday and turns red if they differ from ENTSO-E.
+
+Backtest and holdout forecasts up to 17 November 2026 were trained on data downloaded in one go, where most of the recent months had already been revised. Their scores may be slightly optimistic compared with live operation.
 
 ### Weather collection
 

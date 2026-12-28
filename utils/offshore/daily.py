@@ -218,17 +218,35 @@ def recover_current_day(root: Path, dataset: pd.DataFrame, day: pd.Timestamp,
     _write_json(public / "run_logs" / f"{day.date()}_recovery.json", result)
 
 
+def with_published_generation(dataset: pd.DataFrame, generation: pd.DataFrame) -> pd.DataFrame:
+    """Use the generation published today for every training day.
+
+    The frozen research file fixes weather features, capacity and the model
+    selection. Its labels were partly provisional when it was built, and
+    ENTSO-E has revised them since (see utils.integrity).
+    """
+    result = dataset.copy()
+    published = generation.gen_wind_off_act.reindex(result.index)
+    factor = published / (result.capacity * 1000)
+    valid = factor.between(0, 1) & published.ne(result.gen_wind_off_act)
+    result.loc[valid, "gen_wind_off_act"] = published[valid]
+    result.loc[valid, "capacity_factor"] = factor[valid]
+    return result
+
+
 def refresh_scored_actuals(root: Path, dataset: pd.DataFrame) -> None:
     """Synchronize revised labels without retraining or changing predictions."""
-    path = root / PUBLIC / "latest_predictions.parquet"
-    if not path.exists():
-        return
-    existing = pd.read_parquet(path)
-    times = pd.DatetimeIndex(pd.to_datetime(existing.target_time, utc=True))
-    labels = dataset.capacity_factor.reindex(times).to_numpy(dtype=float)
-    available = np.isfinite(labels)
-    existing.loc[available, "actual"] = labels[available]
-    save_parquet(existing, path)
+    for name in ("latest_predictions.parquet", "historical_predictions.parquet"):
+        path = root / PUBLIC / name
+        if not path.exists():
+            continue
+        existing = pd.read_parquet(path)
+        times = pd.DatetimeIndex(pd.to_datetime(existing.target_time, utc=True))
+        labels = dataset.capacity_factor.reindex(times).to_numpy(dtype=float)
+        changed = np.isfinite(labels) & (labels != existing.actual.to_numpy(dtype=float))
+        if changed.any():
+            existing.loc[changed, "actual"] = labels[changed]
+            save_parquet(existing, path)
 
 
 def refresh_display_actuals(root: Path, generation: pd.DataFrame, now: pd.Timestamp,
@@ -310,6 +328,7 @@ def run(root: Path, *, update: bool = True, clock=None, simulation: bool = False
         original, weather, generation, capacity, end_day, features,
         source_events=events,
     )
+    dataset = with_published_generation(dataset, generation)
     latest = coverage.loc[end_day]
     actual = dataset[["capacity", "capacity_factor", "gen_wind_off_act"]]
     refresh_scored_actuals(root, dataset)
@@ -409,6 +428,7 @@ def bootstrap_model(root: Path) -> None:
     dataset, coverage = assemble_dataset(
         pd.read_parquet(original_path), weather, generation, capacity, end_day,
         selection["fit_protocol"]["features"], source_events=events)
+    dataset = with_published_generation(dataset, generation)
     if not bool(coverage.loc[end_day].row_complete):
         raise DashboardDataError(f"Cannot bootstrap: {end_day.date()} is incomplete.")
     _, metadata = fit_model_snapshot(root, dataset, today + pd.DateOffset(days=1), selection)

@@ -7,7 +7,9 @@ from unittest.mock import patch, Mock
 
 import pandas as pd
 
-from utils.offshore.daily import run, refresh_scored_actuals, recover_current_day, refresh_display_actuals
+from utils.offshore.daily import (
+    run, refresh_scored_actuals, recover_current_day, refresh_display_actuals, with_published_generation,
+)
 from utils.offshore.final_data import grid
 from utils.offshore.simulation import prepare
 from utils.offshore.day_ahead import capacity_for_targets
@@ -95,6 +97,26 @@ class OperationsTests(unittest.TestCase):
             result = pd.read_parquet(path)
             self.assertEqual(result.actual.iloc[0], 0.25)
             self.assertEqual(result.prediction.iloc[0], 0.3)
+
+    def test_revised_labels_reach_the_older_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "dashboard_data/historical_predictions.parquet"
+            path.parent.mkdir()
+            times = pd.date_range("2026-05-20", periods=2, freq="15min", tz="UTC")
+            pd.DataFrame({"target_time": times.astype(str), "actual": [0.2, 0.4], "prediction": 0.3}).to_parquet(path)
+            refresh_scored_actuals(Path(tmp), pd.DataFrame({"capacity_factor": [0.25]}, index=times[:1]))
+            self.assertEqual(pd.read_parquet(path).actual.tolist(), [0.25, 0.4])
+
+    def test_training_uses_published_generation_and_keeps_valid_gaps(self):
+        times = pd.date_range("2026-05-20", periods=4, freq="15min", tz="UTC")
+        frozen = pd.DataFrame({"capacity": 10.0, "gen_wind_off_act": 5000.0, "capacity_factor": 0.5, "wind": 1.0},
+                              index=times)
+        # Revised, unchanged, impossible (above capacity) and missing values.
+        generation = pd.DataFrame({"gen_wind_off_act": [6000.0, 5000.0, 20000.0]}, index=times[:3])
+        result = with_published_generation(frozen, generation)
+        self.assertEqual(result.capacity_factor.tolist(), [0.6, 0.5, 0.5, 0.5])
+        self.assertEqual(result.gen_wind_off_act.tolist(), [6000.0, 5000.0, 5000.0, 5000.0])
+        self.assertEqual(frozen.capacity_factor.tolist(), [0.5] * 4)
 
     def test_public_loader_rejects_simulation(self):
         with tempfile.TemporaryDirectory() as tmp:

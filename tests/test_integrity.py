@@ -1,4 +1,4 @@
-"""Weekly data-integrity check: comparison, download and load repair."""
+"""ENTSO-E revisions: comparison, download, daily refresh and journal."""
 
 import json
 import shutil
@@ -10,9 +10,9 @@ from unittest import mock
 import numpy as np
 import pandas as pd
 
-from test_load_pipeline import ROOT, TZ, SyntheticSources, local_days
+from test_load_pipeline import TZ, SyntheticSources, local_days
 from utils import integrity
-from utils.load import daily, data
+from utils.load import data
 from utils.load.features import delivery_grid
 
 
@@ -54,60 +54,57 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(local_days(fresh.index).max(), pd.Timestamp("2026-11-05"))
 
 
-class ApplyLoadTest(unittest.TestCase):
+class RefreshTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root, True)
         self.public = self.root / data.PUBLIC
-        self.public.mkdir(parents=True)
-        selection = json.loads((ROOT / data.PUBLIC / "frozen_selection.json").read_text())
-        selection["train_days"] = 21
-        selection["regressor_params"] = {**selection["regressor_params"], "n_estimators": 15}
-        (self.public / "frozen_selection.json").write_text(json.dumps(selection))
-        sources = SyntheticSources(pd.Timestamp("2026-10-01"), pd.Timestamp("2026-12-05"))
-        self.load = sources.load
+        self.load = SyntheticSources(pd.Timestamp("2026-10-01"), pd.Timestamp("2026-12-04")).load
         data.save_parquet(self.load.to_frame(), self.public / "source_cache/load_actual.parquet")
-        kinds = {"2026-11-09": "holdout_oof", "2026-11-10": "holdout_oof", "2026-11-11": "holdout_oof",
-                 "2026-11-20": "reconstructed", "2026-11-21": "issued_live", "2026-12-03": "reconstructed"}
-        rows = []
-        for day, kind in kinds.items():
-            index = delivery_grid(day)
-            rows.append(pd.DataFrame({"target_time": index.astype(str), "prediction": 1.0,
-                                      "actual": self.load.reindex(index).to_numpy(), "day": day, "provenance": kind}))
-        self.history = pd.concat(rows, ignore_index=True)
-        data.save_parquet(self.history, self.public / "predictions.parquet")
-        patch = mock.patch.object(daily, "refresh_weather", sources.refresh_weather)
-        patch.start()
-        self.addCleanup(patch.stop)
         self.fresh = self.load.copy()
         self.fresh.loc[delivery_grid("2026-11-09")] += 1000
 
-    def test_only_dependent_retrospective_days_are_refitted(self):
-        table = integrity.compare(self.load, self.fresh)
-        record = integrity.apply_load(self.root, self.fresh, table, pd.Timestamp("2026-12-06"))
-        # 10 Nov trains through 8 Nov; 3 Dec starts its 21 days on 11 Nov.
-        self.assertEqual(record["refitted_days"], ["2026-11-11", "2026-11-20"])
-        after = pd.read_parquet(self.public / "predictions.parquet")
-        pd.testing.assert_series_equal(after.provenance, self.history.provenance)
-        untouched = ~after.day.isin(record["refitted_days"])
-        self.assertTrue(after.loc[untouched, "prediction"].eq(1.0).all())
-        self.assertTrue(after.loc[~untouched, "prediction"].gt(1000).all())
-        revised = after.day.eq("2026-11-09")
-        np.testing.assert_allclose(after.loc[revised, "actual"] - self.history.loc[revised, "actual"], 1000)
-        np.testing.assert_allclose(integrity.read_cache(self.root, "load").reindex(self.fresh.index), self.fresh)
-        self.assertTrue((self.public / "reconstructed/2026-11-20.parquet").exists())
-        self.assertFalse((self.public / "reconstructed/2026-11-11.parquet").exists())
-        self.assertTrue((self.public / "revisions/2026-12-06.json").exists())
-        # A second comparison finds nothing left to repair.
-        self.assertTrue(integrity.compare(integrity.read_cache(self.root, "load"), self.fresh).empty)
+    def refresh(self, day="2026-12-06", failed=()):
+        with mock.patch.object(integrity, "download", lambda *args, **limits: (self.fresh, list(failed))):
+            return integrity.refresh(self.root, "load", None, pd.Timestamp(day))
 
-    def test_failed_refit_changes_nothing(self):
-        table = integrity.compare(self.load, self.fresh)
-        with mock.patch("utils.load.model.fit", side_effect=RuntimeError):
-            with self.assertRaises(RuntimeError):
-                integrity.apply_load(self.root, self.fresh, table, pd.Timestamp("2026-12-06"))
+    def journal(self, day="2026-12-06"):
+        return json.loads((self.public / f"revisions/{day}.json").read_text())
+
+    def test_revision_reaches_the_cache_and_the_journal(self):
+        self.refresh()
+        np.testing.assert_allclose(integrity.read_cache(self.root, "load").reindex(self.fresh.index), self.fresh)
+        journal = self.journal()
+        self.assertEqual(list(journal["days"]), ["2026-11-09"])
+        self.assertEqual(journal["days"]["2026-11-09"]["mean_mw"], 1000.0)
+        self.assertIn("accepted_at_utc", journal)
+
+    def test_refresh_runs_once_a_day_unless_a_period_failed(self):
+        self.refresh(failed=["2026-10-01 to 2026-10-31"])
+        self.fresh.loc[delivery_grid("2026-11-12")] += 500
+        self.refresh()  # retried, and the journal of the day is extended
+        self.assertEqual(list(self.journal()["days"]), ["2026-11-09", "2026-11-12"])
+        self.fresh += 500
+        self.assertEqual(self.refresh()["changed_days"], 1)  # skipped
+        self.assertGreater(self.refresh("2026-12-07")["changed_days"], 1)
+
+    def test_empty_or_faulty_response_keeps_cached_values(self):
+        self.fresh = self.fresh.iloc[:0]
+        self.refresh(failed=["everything"])
+        self.fresh = self.load * 0.5
+        result = self.refresh()
+        self.assertTrue(result["rejected_days"])
         np.testing.assert_allclose(integrity.read_cache(self.root, "load").reindex(self.load.index), self.load)
-        pd.testing.assert_frame_equal(pd.read_parquet(self.public / "predictions.parquet"), self.history)
+        self.assertFalse((self.public / "revisions/2026-12-06.json").exists())
+
+    def test_offshore_cache_accepts_revisions(self):
+        public = self.root / "dashboard_data"
+        index = delivery_grid("2026-09-01")
+        data.save_parquet(pd.DataFrame({"gen_wind_off_act": 1000.0}, index=index), public / "source_cache/generation.parquet")
+        fresh = pd.Series(1200.0, index=index[:50])
+        with mock.patch.object(integrity, "download", lambda *args, **limits: (fresh, [])):
+            integrity.refresh(self.root, "offshore", None, pd.Timestamp("2026-12-06"))
+        self.assertEqual(integrity.read_cache(self.root, "offshore").value_counts().to_dict(), {1200.0: 50, 1000.0: 46})
 
 
 if __name__ == "__main__":

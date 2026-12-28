@@ -62,6 +62,15 @@ jobs:
       - name: Install model runtime
         if: steps.due.outputs.run == 'true'
         run: python -m pip install -r ${{ matrix.requirements }}
+      - name: Accept ENTSO-E revisions of the whole training window
+        # Once a day, normally before the weather run is out. It must never
+        # block the forecast: on any failure the last cached values are used.
+        if: steps.due.outputs.run == 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
+        run: python -m utils.integrity refresh --model ${{ matrix.model }}
       - name: Refresh, refit and publish artifacts
         if: steps.due.outputs.run == 'true'
         env:
