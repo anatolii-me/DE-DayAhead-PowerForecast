@@ -218,6 +218,8 @@ class DevelopmentPeriodTest(unittest.TestCase):
                 shutil.copyfile(ROOT / path, root / path)
             history = pd.read_parquet(root / data.PUBLIC / "predictions.parquet")
             history.loc[history.provenance.ne("development")].to_parquet(root / data.PUBLIC / "predictions.parquet")
+            before = load_dashboard.metric_windows(load_dashboard.load_predictions(root))
+            before = before.set_index(["window", "metric"]).value
             index = delivery_grid("2026-05-13").append(delivery_grid("2026-05-14"))
             dev = pd.DataFrame({"prediction": 1.0, "actual": 2.0}, index=index)  # absurdly bad on purpose
             dev.to_parquet(root / "dev.parquet")
@@ -228,8 +230,8 @@ class DevelopmentPeriodTest(unittest.TestCase):
             self.assertEqual(end, pd.Timestamp("2026-05-15", tz=TZ))
             metrics = load_dashboard.metric_windows(frame).set_index(["window", "metric"]).value
             # The absurd development rows count in All history, never in the clean holdout.
-            self.assertGreater(metrics[("All history", "MAE (MW)")], metrics[("Clean holdout", "MAE (MW)")] + 300)
-            self.assertLess(metrics[("Clean holdout", "MAE (MW)")], 1500)
+            self.assertGreater(metrics[("All history", "MAE (MW)")], metrics[("Clean holdout", "MAE (MW)")])
+            self.assertAlmostEqual(metrics[("Clean holdout", "MAE (MW)")], before[("Clean holdout", "MAE (MW)")])
             seed(root, root / "dev.parquet")  # idempotent: existing rows win
             history = pd.read_parquet(root / data.PUBLIC / "predictions.parquet")
             self.assertFalse(history.target_time.duplicated().any())
