@@ -46,7 +46,15 @@ Historical scores on the dashboard use the currently available ENTSO-E data, whi
 
 ### Data as of the forecast day
 
-ENTSO-E replaces provisional actuals about three months later: September 2026 load changed by up to 5 GW on 10 December 2026. Once a day, before the forecast, each model job therefore re-downloads the ENTSO-E actuals of its whole training window. A revision is used from the day it is first published and logged in `revisions/`; whatever ENTSO-E does not return keeps its last cached value. Saved forecasts are never recomputed with later revisions, only their scores follow the current actuals. The load forecasts for 12 to 29 December 2026 were recomputed once with the September revision, because this rule was introduced on 28 December; they are marked `reconstructed`. `data-integrity.yml` controls the caches every Sunday and turns red if they differ from ENTSO-E.
+ENTSO-E replaces provisional actuals about three months later: September 2026 load changed by up to 5 GW on 10 December 2026. Once a day, before the forecast, each model job therefore re-downloads the ENTSO-E actuals of its whole training window. A revision is used from the day it is first published and logged in `revisions/`; whatever ENTSO-E does not return keeps its last cached value. Saved forecasts are never recomputed with later revisions, only their scores follow the current actuals. This rule was introduced on 28 December 2026, so earlier forecasts were recomputed once with the September 2026 revision, each from the day it could have been known:
+
+| Model | Revision published (UTC) | Recomputed delivery days |
+|---|---|---|
+| Load | 10 December, 11:01 | 12 to 29 December |
+| Offshore, 50Hertz part | 15 October, 07:38 to 07:46 | 17 October to 10 December |
+| Offshore, both parts (TenneT added) | 10 December, 04:06 | 11 to 29 December |
+
+Forecasts that had been issued live are marked `reconstructed` there. The publication dates of the smaller offshore revisions for April to August and October 2026 are unknown, so no earlier forecast uses them. `data-integrity.yml` controls the caches every Sunday and turns red if they differ from ENTSO-E.
 
 Backtest and holdout forecasts up to 17 November 2026 were trained on data downloaded in one go, where most of the recent months had already been revised. Their scores may be slightly optimistic compared with live operation.
 
