@@ -1,9 +1,9 @@
 {
   "selection_hash": "0064180a24b36d26e7828f50516584d19b323684438bfc3b77c1e5919ba80125",
-  "training_start_utc": "2025-12-26 23:00:00+00:00",
-  "training_end_exclusive_utc": "2026-12-26 23:00:00+00:00",
+  "training_start_utc": "2025-12-27 23:00:00+00:00",
+  "training_end_exclusive_utc": "2026-12-27 23:00:00+00:00",
   "train_rows": 35040,
   "dropped_train_days": [],
-  "fitted_at_utc": "2026-12-27 06:37:31.123213+00:00",
-  "model_sha256": "cf3f763327ae047fbf5785d2938878a0b723f8a79025e10bd5edbbed672d7bbd"
+  "fitted_at_utc": "2026-12-28 06:07:01.788377+00:00",
+  "model_sha256": "2d8295c8e7be2f4df12a7a210d0beddaf04eec2b766ae6e2bf3a881aa95cbcac"
 }
