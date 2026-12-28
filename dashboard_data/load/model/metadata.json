@@ -4,6 +4,6 @@
   "training_end_exclusive_utc": "2026-12-27 23:00:00+00:00",
   "train_rows": 35040,
   "dropped_train_days": [],
-  "fitted_at_utc": "2026-12-28 06:07:01.788377+00:00",
-  "model_sha256": "2d8295c8e7be2f4df12a7a210d0beddaf04eec2b766ae6e2bf3a881aa95cbcac"
+  "fitted_at_utc": "2026-12-28 18:40:16.156934+00:00",
+  "model_sha256": "511a0f90793b1068a1555e8e86ca4aa4276b8405e1c680dc293ababb389282f6"
 }
