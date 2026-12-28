@@ -44,6 +44,10 @@ A GitHub Actions workflow (`offshore-daily.yml`) runs every day and combines ECM
 
 Historical scores on the dashboard use the currently available ENTSO-E data, which may include later corrections. Issued forecasts are never overwritten.
 
+### Data integrity
+
+ENTSO-E sometimes revises actuals months later, while the daily jobs re-request only the last seven days. `data-integrity.yml` therefore compares the cached load and offshore generation with the published values every Sunday (last 13 months; offshore from 12 June 2026). It changes nothing and turns red when a day was revised materially. To accept load revisions, run it manually with `apply`: it updates the cache, refits the retrospective load forecasts trained on revised days, and records before/after scores in `dashboard_data/load/revisions/`. Issued forecasts are never refitted.
+
 ### Weather collection
 
 `utils/weather.py` handles Single Runs requests, parsing and delivery windows. `fetch_offshore_weather(...)` returns the 14 sea points used by the offshore model.

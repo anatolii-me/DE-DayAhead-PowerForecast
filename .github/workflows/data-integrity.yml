@@ -1,0 +1,67 @@
+# Weekly comparison of the cached ENTSO-E actuals with the published values.
+# The scheduled run only reads; it turns red when old days were revised.
+# To accept load revisions and refit the affected retrospective forecasts,
+# start it manually with "apply".
+name: Data integrity
+
+on:
+  schedule:
+    # Sunday afternoon, far away from the morning publication window.
+    - cron: "17 13 * * 0"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Accept load revisions and refit affected retrospective forecasts"
+        type: boolean
+        default: false
+
+jobs:
+  check:
+    if: ${{ !inputs.apply }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-load-final.txt
+      - run: python -m pip install -r requirements-load-final.txt
+      - name: Compare the cache with ENTSO-E
+        env:
+          ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
+        run: python -m utils.integrity check
+
+  apply-load:
+    if: ${{ inputs.apply }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    # Shared with the daily load job: both write dashboard_data/load.
+    concurrency:
+      group: daily-load
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-load-final.txt
+      - run: python -m pip install -r requirements-load-final.txt
+      - name: Update the load cache and refit
+        env:
+          ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
+        run: python -m utils.integrity apply --model load
+      - name: Commit the repaired history
+        env:
+          ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
+          PATHS: dashboard_data/load
+        run: |
+          bash .github/scripts/commit_model_artifacts.sh "data: apply ENTSO-E load revisions and refit affected days"
