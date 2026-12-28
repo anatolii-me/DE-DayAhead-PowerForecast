@@ -1,0 +1,1217 @@
+{
+  "model": "offshore",
+  "accepted_at_utc": "2026-12-28 18:10:50.950108+00:00",
+  "days": {
+    "2026-04-01": {
+      "changed": 91,
+      "added": 0,
+      "mean_mw": 7.5,
+      "mean_abs_mw": 7.5,
+      "max_abs_mw": 33.2
+    },
+    "2026-04-02": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": 25.3,
+      "mean_abs_mw": 25.7,
+      "max_abs_mw": 107.1
+    },
+    "2026-04-03": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 79.3,
+      "mean_abs_mw": 82.5,
+      "max_abs_mw": 333.6
+    },
+    "2026-04-04": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 32.7,
+      "mean_abs_mw": 32.7,
+      "max_abs_mw": 119.8
+    },
+    "2026-04-05": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 9.9,
+      "mean_abs_mw": 9.9,
+      "max_abs_mw": 17.1
+    },
+    "2026-04-06": {
+      "changed": 91,
+      "added": 0,
+      "mean_mw": 6.4,
+      "mean_abs_mw": 6.4,
+      "max_abs_mw": 13.8
+    },
+    "2026-04-07": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 12.5,
+      "mean_abs_mw": 12.5,
+      "max_abs_mw": 34.9
+    },
+    "2026-04-08": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 8.5,
+      "mean_abs_mw": 8.5,
+      "max_abs_mw": 32.3
+    },
+    "2026-04-09": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 7.7,
+      "mean_abs_mw": 7.7,
+      "max_abs_mw": 18.6
+    },
+    "2026-04-10": {
+      "changed": 90,
+      "added": 0,
+      "mean_mw": 3.6,
+      "mean_abs_mw": 10.7,
+      "max_abs_mw": 38.1
+    },
+    "2026-04-11": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 22.7,
+      "mean_abs_mw": 26.8,
+      "max_abs_mw": 132.8
+    },
+    "2026-04-12": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 7.1,
+      "mean_abs_mw": 7.1,
+      "max_abs_mw": 37.5
+    },
+    "2026-04-13": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 8.2,
+      "mean_abs_mw": 8.2,
+      "max_abs_mw": 32.7
+    },
+    "2026-04-14": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": 12.5,
+      "mean_abs_mw": 12.5,
+      "max_abs_mw": 41.0
+    },
+    "2026-04-15": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": 12.2,
+      "mean_abs_mw": 12.2,
+      "max_abs_mw": 36.3
+    },
+    "2026-04-16": {
+      "changed": 83,
+      "added": 0,
+      "mean_mw": 6.3,
+      "mean_abs_mw": 6.8,
+      "max_abs_mw": 30.9
+    },
+    "2026-04-17": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 8.0,
+      "mean_abs_mw": 8.0,
+      "max_abs_mw": 40.5
+    },
+    "2026-04-18": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 13.2,
+      "mean_abs_mw": 13.2,
+      "max_abs_mw": 33.4
+    },
+    "2026-04-19": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 9.5,
+      "mean_abs_mw": 9.5,
+      "max_abs_mw": 33.0
+    },
+    "2026-04-20": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 7.5,
+      "mean_abs_mw": 7.5,
+      "max_abs_mw": 26.7
+    },
+    "2026-04-21": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": 13.3,
+      "mean_abs_mw": 15.5,
+      "max_abs_mw": 36.8
+    },
+    "2026-04-22": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 10.1,
+      "mean_abs_mw": 10.1,
+      "max_abs_mw": 30.5
+    },
+    "2026-04-23": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 7.5,
+      "mean_abs_mw": 7.5,
+      "max_abs_mw": 35.0
+    },
+    "2026-04-24": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 6.8,
+      "mean_abs_mw": 6.8,
+      "max_abs_mw": 18.7
+    },
+    "2026-04-25": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 6.6,
+      "mean_abs_mw": 6.7,
+      "max_abs_mw": 32.0
+    },
+    "2026-04-26": {
+      "changed": 85,
+      "added": 0,
+      "mean_mw": 9.2,
+      "mean_abs_mw": 9.2,
+      "max_abs_mw": 36.8
+    },
+    "2026-04-27": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": 15.9,
+      "mean_abs_mw": 15.9,
+      "max_abs_mw": 40.6
+    },
+    "2026-04-28": {
+      "changed": 90,
+      "added": 0,
+      "mean_mw": 11.0,
+      "mean_abs_mw": 11.0,
+      "max_abs_mw": 39.1
+    },
+    "2026-04-29": {
+      "changed": 89,
+      "added": 0,
+      "mean_mw": 10.3,
+      "mean_abs_mw": 10.5,
+      "max_abs_mw": 33.0
+    },
+    "2026-04-30": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 14.7,
+      "mean_abs_mw": 14.7,
+      "max_abs_mw": 54.7
+    },
+    "2026-05-01": {
+      "changed": 89,
+      "added": 0,
+      "mean_mw": 5.2,
+      "mean_abs_mw": 5.2,
+      "max_abs_mw": 12.2
+    },
+    "2026-05-02": {
+      "changed": 81,
+      "added": 0,
+      "mean_mw": 3.7,
+      "mean_abs_mw": 4.0,
+      "max_abs_mw": 10.5
+    },
+    "2026-05-03": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 9.8,
+      "mean_abs_mw": 9.8,
+      "max_abs_mw": 36.2
+    },
+    "2026-05-04": {
+      "changed": 91,
+      "added": 0,
+      "mean_mw": 15.1,
+      "mean_abs_mw": 15.2,
+      "max_abs_mw": 44.6
+    },
+    "2026-05-05": {
+      "changed": 90,
+      "added": 0,
+      "mean_mw": 16.0,
+      "mean_abs_mw": 16.1,
+      "max_abs_mw": 52.7
+    },
+    "2026-05-06": {
+      "changed": 81,
+      "added": 0,
+      "mean_mw": 2.1,
+      "mean_abs_mw": 2.6,
+      "max_abs_mw": 12.0
+    },
+    "2026-05-07": {
+      "changed": 72,
+      "added": 0,
+      "mean_mw": 1.7,
+      "mean_abs_mw": 2.7,
+      "max_abs_mw": 13.8
+    },
+    "2026-05-08": {
+      "changed": 77,
+      "added": 0,
+      "mean_mw": 3.4,
+      "mean_abs_mw": 3.6,
+      "max_abs_mw": 11.4
+    },
+    "2026-05-09": {
+      "changed": 90,
+      "added": 0,
+      "mean_mw": 3.9,
+      "mean_abs_mw": 4.4,
+      "max_abs_mw": 11.0
+    },
+    "2026-05-10": {
+      "changed": 88,
+      "added": 0,
+      "mean_mw": 4.3,
+      "mean_abs_mw": 4.3,
+      "max_abs_mw": 11.8
+    },
+    "2026-05-11": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 28.7,
+      "mean_abs_mw": 31.6,
+      "max_abs_mw": 221.4
+    },
+    "2026-05-12": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 6.2,
+      "mean_abs_mw": 6.2,
+      "max_abs_mw": 14.5
+    },
+    "2026-05-13": {
+      "changed": 90,
+      "added": 0,
+      "mean_mw": 7.1,
+      "mean_abs_mw": 7.3,
+      "max_abs_mw": 23.3
+    },
+    "2026-05-14": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 41.1,
+      "mean_abs_mw": 42.0,
+      "max_abs_mw": 131.1
+    },
+    "2026-05-15": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 13.2,
+      "mean_abs_mw": 13.2,
+      "max_abs_mw": 107.7
+    },
+    "2026-05-16": {
+      "changed": 90,
+      "added": 0,
+      "mean_mw": 6.3,
+      "mean_abs_mw": 6.4,
+      "max_abs_mw": 14.7
+    },
+    "2026-05-17": {
+      "changed": 90,
+      "added": 0,
+      "mean_mw": 3.6,
+      "mean_abs_mw": 3.8,
+      "max_abs_mw": 7.8
+    },
+    "2026-05-18": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 9.6,
+      "mean_abs_mw": 9.6,
+      "max_abs_mw": 21.7
+    },
+    "2026-05-19": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 63.3,
+      "mean_abs_mw": 63.8,
+      "max_abs_mw": 247.8
+    },
+    "2026-05-20": {
+      "changed": 87,
+      "added": 0,
+      "mean_mw": 67.5,
+      "mean_abs_mw": 70.4,
+      "max_abs_mw": 269.7
+    },
+    "2026-05-21": {
+      "changed": 74,
+      "added": 0,
+      "mean_mw": 1.1,
+      "mean_abs_mw": 4.3,
+      "max_abs_mw": 99.1
+    },
+    "2026-05-22": {
+      "changed": 90,
+      "added": 0,
+      "mean_mw": 5.9,
+      "mean_abs_mw": 5.9,
+      "max_abs_mw": 20.9
+    },
+    "2026-05-23": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 6.6,
+      "mean_abs_mw": 6.7,
+      "max_abs_mw": 17.1
+    },
+    "2026-05-24": {
+      "changed": 72,
+      "added": 0,
+      "mean_mw": 2.9,
+      "mean_abs_mw": 3.2,
+      "max_abs_mw": 18.5
+    },
+    "2026-05-25": {
+      "changed": 90,
+      "added": 0,
+      "mean_mw": 6.6,
+      "mean_abs_mw": 6.7,
+      "max_abs_mw": 15.9
+    },
+    "2026-05-26": {
+      "changed": 89,
+      "added": 0,
+      "mean_mw": 5.9,
+      "mean_abs_mw": 5.9,
+      "max_abs_mw": 18.1
+    },
+    "2026-05-27": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 4.8,
+      "mean_abs_mw": 4.8,
+      "max_abs_mw": 10.9
+    },
+    "2026-05-28": {
+      "changed": 79,
+      "added": 0,
+      "mean_mw": 4.4,
+      "mean_abs_mw": 4.5,
+      "max_abs_mw": 13.1
+    },
+    "2026-05-29": {
+      "changed": 85,
+      "added": 0,
+      "mean_mw": 5.3,
+      "mean_abs_mw": 5.5,
+      "max_abs_mw": 12.9
+    },
+    "2026-05-30": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 5.0,
+      "mean_abs_mw": 5.1,
+      "max_abs_mw": 14.1
+    },
+    "2026-05-31": {
+      "changed": 62,
+      "added": 0,
+      "mean_mw": 2.6,
+      "mean_abs_mw": 2.6,
+      "max_abs_mw": 14.8
+    },
+    "2026-06-01": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 9.0,
+      "mean_abs_mw": 9.0,
+      "max_abs_mw": 18.9
+    },
+    "2026-06-02": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 6.4,
+      "mean_abs_mw": 6.5,
+      "max_abs_mw": 14.9
+    },
+    "2026-06-03": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 6.1,
+      "mean_abs_mw": 6.1,
+      "max_abs_mw": 14.0
+    },
+    "2026-06-04": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": 4.3,
+      "mean_abs_mw": 9.4,
+      "max_abs_mw": 107.8
+    },
+    "2026-06-05": {
+      "changed": 83,
+      "added": 0,
+      "mean_mw": 4.1,
+      "mean_abs_mw": 4.2,
+      "max_abs_mw": 13.9
+    },
+    "2026-06-06": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 7.6,
+      "mean_abs_mw": 7.6,
+      "max_abs_mw": 17.7
+    },
+    "2026-06-07": {
+      "changed": 91,
+      "added": 0,
+      "mean_mw": 6.9,
+      "mean_abs_mw": 7.0,
+      "max_abs_mw": 15.3
+    },
+    "2026-06-08": {
+      "changed": 86,
+      "added": 0,
+      "mean_mw": 6.0,
+      "mean_abs_mw": 6.1,
+      "max_abs_mw": 16.9
+    },
+    "2026-06-09": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": 6.3,
+      "mean_abs_mw": 6.3,
+      "max_abs_mw": 14.8
+    },
+    "2026-06-10": {
+      "changed": 83,
+      "added": 0,
+      "mean_mw": 5.2,
+      "mean_abs_mw": 5.2,
+      "max_abs_mw": 16.2
+    },
+    "2026-06-11": {
+      "changed": 90,
+      "added": 0,
+      "mean_mw": 6.7,
+      "mean_abs_mw": 7.7,
+      "max_abs_mw": 17.2
+    },
+    "2026-07-01": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 6.1,
+      "mean_abs_mw": 6.2,
+      "max_abs_mw": 16.3
+    },
+    "2026-07-02": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 10.1,
+      "mean_abs_mw": 10.1,
+      "max_abs_mw": 16.3
+    },
+    "2026-07-03": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": 8.8,
+      "mean_abs_mw": 8.8,
+      "max_abs_mw": 18.7
+    },
+    "2026-07-04": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 6.5,
+      "mean_abs_mw": 6.5,
+      "max_abs_mw": 18.5
+    },
+    "2026-07-05": {
+      "changed": 89,
+      "added": 0,
+      "mean_mw": 5.4,
+      "mean_abs_mw": 5.5,
+      "max_abs_mw": 15.3
+    },
+    "2026-07-06": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 6.6,
+      "mean_abs_mw": 6.6,
+      "max_abs_mw": 15.0
+    },
+    "2026-07-07": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 6.7,
+      "mean_abs_mw": 7.0,
+      "max_abs_mw": 15.1
+    },
+    "2026-07-08": {
+      "changed": 88,
+      "added": 0,
+      "mean_mw": 24.6,
+      "mean_abs_mw": 24.7,
+      "max_abs_mw": 159.7
+    },
+    "2026-07-09": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 97.0,
+      "mean_abs_mw": 97.0,
+      "max_abs_mw": 204.3
+    },
+    "2026-07-10": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": 11.7,
+      "mean_abs_mw": 11.8,
+      "max_abs_mw": 38.2
+    },
+    "2026-07-11": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": 5.7,
+      "mean_abs_mw": 5.7,
+      "max_abs_mw": 21.5
+    },
+    "2026-07-12": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 7.0,
+      "mean_abs_mw": 7.0,
+      "max_abs_mw": 13.1
+    },
+    "2026-07-13": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 5.6,
+      "mean_abs_mw": 5.6,
+      "max_abs_mw": 17.4
+    },
+    "2026-07-14": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 4.8,
+      "mean_abs_mw": 4.8,
+      "max_abs_mw": 15.2
+    },
+    "2026-07-15": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 6.5,
+      "mean_abs_mw": 6.5,
+      "max_abs_mw": 25.0
+    },
+    "2026-07-16": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 7.3,
+      "mean_abs_mw": 7.3,
+      "max_abs_mw": 17.6
+    },
+    "2026-07-17": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": 7.1,
+      "mean_abs_mw": 7.1,
+      "max_abs_mw": 14.5
+    },
+    "2026-07-18": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 8.4,
+      "mean_abs_mw": 8.4,
+      "max_abs_mw": 14.4
+    },
+    "2026-07-19": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": 7.8,
+      "mean_abs_mw": 7.8,
+      "max_abs_mw": 12.8
+    },
+    "2026-07-20": {
+      "changed": 90,
+      "added": 0,
+      "mean_mw": 3.7,
+      "mean_abs_mw": 3.7,
+      "max_abs_mw": 9.7
+    },
+    "2026-07-21": {
+      "changed": 90,
+      "added": 0,
+      "mean_mw": 3.7,
+      "mean_abs_mw": 3.7,
+      "max_abs_mw": 9.7
+    },
+    "2026-07-22": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": -44.0,
+      "mean_abs_mw": 50.1,
+      "max_abs_mw": 192.7
+    },
+    "2026-07-23": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": -103.8,
+      "mean_abs_mw": 105.8,
+      "max_abs_mw": 196.0
+    },
+    "2026-07-24": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": -167.9,
+      "mean_abs_mw": 167.9,
+      "max_abs_mw": 194.6
+    },
+    "2026-07-25": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": -134.3,
+      "mean_abs_mw": 135.1,
+      "max_abs_mw": 186.5
+    },
+    "2026-07-26": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": -125.9,
+      "mean_abs_mw": 143.9,
+      "max_abs_mw": 194.0
+    },
+    "2026-07-27": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": -89.4,
+      "mean_abs_mw": 100.9,
+      "max_abs_mw": 190.5
+    },
+    "2026-07-28": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": -143.4,
+      "mean_abs_mw": 143.4,
+      "max_abs_mw": 193.4
+    },
+    "2026-07-29": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": -45.8,
+      "mean_abs_mw": 55.1,
+      "max_abs_mw": 176.2
+    },
+    "2026-07-30": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 13.4,
+      "mean_abs_mw": 13.4,
+      "max_abs_mw": 33.5
+    },
+    "2026-07-31": {
+      "changed": 90,
+      "added": 0,
+      "mean_mw": -14.9,
+      "mean_abs_mw": 27.4,
+      "max_abs_mw": 74.1
+    },
+    "2026-08-01": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": -55.2,
+      "mean_abs_mw": 55.2,
+      "max_abs_mw": 76.3
+    },
+    "2026-08-02": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": -41.8,
+      "mean_abs_mw": 47.8,
+      "max_abs_mw": 75.6
+    },
+    "2026-08-03": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 30.7,
+      "mean_abs_mw": 30.7,
+      "max_abs_mw": 47.9
+    },
+    "2026-08-04": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 17.2,
+      "mean_abs_mw": 17.2,
+      "max_abs_mw": 41.7
+    },
+    "2026-08-05": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 28.1,
+      "mean_abs_mw": 28.1,
+      "max_abs_mw": 40.6
+    },
+    "2026-08-06": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 26.4,
+      "mean_abs_mw": 26.4,
+      "max_abs_mw": 39.8
+    },
+    "2026-08-07": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 7.7,
+      "mean_abs_mw": 7.7,
+      "max_abs_mw": 18.4
+    },
+    "2026-08-08": {
+      "changed": 88,
+      "added": 0,
+      "mean_mw": 6.7,
+      "mean_abs_mw": 6.8,
+      "max_abs_mw": 13.2
+    },
+    "2026-08-09": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 9.1,
+      "mean_abs_mw": 9.1,
+      "max_abs_mw": 18.6
+    },
+    "2026-08-10": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 12.9,
+      "mean_abs_mw": 12.9,
+      "max_abs_mw": 28.5
+    },
+    "2026-08-11": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 10.2,
+      "mean_abs_mw": 10.2,
+      "max_abs_mw": 28.7
+    },
+    "2026-08-12": {
+      "changed": 87,
+      "added": 0,
+      "mean_mw": 9.6,
+      "mean_abs_mw": 9.6,
+      "max_abs_mw": 69.7
+    },
+    "2026-08-13": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 51.9,
+      "mean_abs_mw": 51.9,
+      "max_abs_mw": 166.6
+    },
+    "2026-08-14": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 43.0,
+      "mean_abs_mw": 43.0,
+      "max_abs_mw": 161.1
+    },
+    "2026-08-15": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 10.8,
+      "mean_abs_mw": 10.8,
+      "max_abs_mw": 19.6
+    },
+    "2026-08-16": {
+      "changed": 73,
+      "added": 0,
+      "mean_mw": 5.3,
+      "mean_abs_mw": 5.4,
+      "max_abs_mw": 16.2
+    },
+    "2026-08-17": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 10.5,
+      "mean_abs_mw": 10.5,
+      "max_abs_mw": 20.1
+    },
+    "2026-08-18": {
+      "changed": 91,
+      "added": 0,
+      "mean_mw": 12.4,
+      "mean_abs_mw": 12.4,
+      "max_abs_mw": 31.9
+    },
+    "2026-08-19": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 16.8,
+      "mean_abs_mw": 16.8,
+      "max_abs_mw": 41.0
+    },
+    "2026-08-20": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 13.8,
+      "mean_abs_mw": 13.8,
+      "max_abs_mw": 24.1
+    },
+    "2026-08-21": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 10.2,
+      "mean_abs_mw": 10.2,
+      "max_abs_mw": 27.8
+    },
+    "2026-08-22": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 48.2,
+      "mean_abs_mw": 48.2,
+      "max_abs_mw": 208.0
+    },
+    "2026-08-23": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 39.3,
+      "mean_abs_mw": 39.3,
+      "max_abs_mw": 67.5
+    },
+    "2026-08-24": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 7.0,
+      "mean_abs_mw": 7.0,
+      "max_abs_mw": 13.3
+    },
+    "2026-08-25": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 27.4,
+      "mean_abs_mw": 27.4,
+      "max_abs_mw": 57.0
+    },
+    "2026-08-26": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 45.4,
+      "mean_abs_mw": 45.4,
+      "max_abs_mw": 322.9
+    },
+    "2026-08-27": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 36.7,
+      "mean_abs_mw": 36.7,
+      "max_abs_mw": 51.2
+    },
+    "2026-08-28": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 22.0,
+      "mean_abs_mw": 22.0,
+      "max_abs_mw": 117.3
+    },
+    "2026-08-29": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 38.0,
+      "mean_abs_mw": 38.0,
+      "max_abs_mw": 57.1
+    },
+    "2026-08-30": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 38.4,
+      "mean_abs_mw": 38.4,
+      "max_abs_mw": 73.9
+    },
+    "2026-08-31": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 35.4,
+      "mean_abs_mw": 35.4,
+      "max_abs_mw": 64.6
+    },
+    "2026-09-01": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 193.4,
+      "mean_abs_mw": 193.4,
+      "max_abs_mw": 274.3
+    },
+    "2026-09-02": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 181.1,
+      "mean_abs_mw": 181.1,
+      "max_abs_mw": 260.7
+    },
+    "2026-09-03": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 207.3,
+      "mean_abs_mw": 207.3,
+      "max_abs_mw": 308.5
+    },
+    "2026-09-04": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 227.4,
+      "mean_abs_mw": 227.4,
+      "max_abs_mw": 311.1
+    },
+    "2026-09-05": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 315.1,
+      "mean_abs_mw": 315.1,
+      "max_abs_mw": 407.3
+    },
+    "2026-09-06": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 198.2,
+      "mean_abs_mw": 198.2,
+      "max_abs_mw": 292.4
+    },
+    "2026-09-07": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 143.9,
+      "mean_abs_mw": 143.9,
+      "max_abs_mw": 240.1
+    },
+    "2026-09-08": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 81.8,
+      "mean_abs_mw": 81.8,
+      "max_abs_mw": 212.5
+    },
+    "2026-09-09": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 175.9,
+      "mean_abs_mw": 175.9,
+      "max_abs_mw": 318.2
+    },
+    "2026-09-10": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 201.7,
+      "mean_abs_mw": 201.7,
+      "max_abs_mw": 329.4
+    },
+    "2026-09-11": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 51.5,
+      "mean_abs_mw": 51.5,
+      "max_abs_mw": 87.3
+    },
+    "2026-09-12": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 81.4,
+      "mean_abs_mw": 81.4,
+      "max_abs_mw": 295.2
+    },
+    "2026-09-13": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 72.4,
+      "mean_abs_mw": 72.4,
+      "max_abs_mw": 171.5
+    },
+    "2026-09-14": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 21.1,
+      "mean_abs_mw": 21.2,
+      "max_abs_mw": 58.2
+    },
+    "2026-09-15": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 89.0,
+      "mean_abs_mw": 89.0,
+      "max_abs_mw": 274.0
+    },
+    "2026-09-16": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 99.6,
+      "mean_abs_mw": 99.6,
+      "max_abs_mw": 279.1
+    },
+    "2026-09-17": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 152.3,
+      "mean_abs_mw": 152.3,
+      "max_abs_mw": 328.1
+    },
+    "2026-09-18": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 275.2,
+      "mean_abs_mw": 275.2,
+      "max_abs_mw": 347.7
+    },
+    "2026-09-19": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 287.9,
+      "mean_abs_mw": 287.9,
+      "max_abs_mw": 327.7
+    },
+    "2026-09-20": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 275.7,
+      "mean_abs_mw": 275.7,
+      "max_abs_mw": 322.3
+    },
+    "2026-09-21": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 279.0,
+      "mean_abs_mw": 279.0,
+      "max_abs_mw": 312.1
+    },
+    "2026-09-22": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 58.0,
+      "mean_abs_mw": 58.0,
+      "max_abs_mw": 235.8
+    },
+    "2026-09-23": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 53.8,
+      "mean_abs_mw": 53.8,
+      "max_abs_mw": 132.9
+    },
+    "2026-09-24": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 85.8,
+      "mean_abs_mw": 85.8,
+      "max_abs_mw": 193.0
+    },
+    "2026-09-25": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 103.3,
+      "mean_abs_mw": 103.3,
+      "max_abs_mw": 172.5
+    },
+    "2026-09-26": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 52.0,
+      "mean_abs_mw": 52.0,
+      "max_abs_mw": 111.2
+    },
+    "2026-09-27": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 113.5,
+      "mean_abs_mw": 113.5,
+      "max_abs_mw": 256.6
+    },
+    "2026-09-28": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 105.1,
+      "mean_abs_mw": 105.1,
+      "max_abs_mw": 233.3
+    },
+    "2026-09-29": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 118.8,
+      "mean_abs_mw": 118.8,
+      "max_abs_mw": 334.8
+    },
+    "2026-09-30": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 150.1,
+      "mean_abs_mw": 150.1,
+      "max_abs_mw": 308.2
+    },
+    "2026-10-01": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 156.4,
+      "mean_abs_mw": 156.4,
+      "max_abs_mw": 250.2
+    },
+    "2026-10-02": {
+      "changed": 93,
+      "added": 0,
+      "mean_mw": 50.5,
+      "mean_abs_mw": 50.5,
+      "max_abs_mw": 136.0
+    },
+    "2026-10-03": {
+      "changed": 24,
+      "added": 0,
+      "mean_mw": 3.7,
+      "mean_abs_mw": 3.8,
+      "max_abs_mw": 41.3
+    },
+    "2026-10-04": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 59.9,
+      "mean_abs_mw": 59.9,
+      "max_abs_mw": 95.2
+    },
+    "2026-10-05": {
+      "changed": 96,
+      "added": 0,
+      "mean_mw": 171.6,
+      "mean_abs_mw": 171.6,
+      "max_abs_mw": 268.0
+    },
+    "2026-10-06": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 114.7,
+      "mean_abs_mw": 114.7,
+      "max_abs_mw": 269.1
+    },
+    "2026-10-07": {
+      "changed": 63,
+      "added": 0,
+      "mean_mw": 29.8,
+      "mean_abs_mw": 29.8,
+      "max_abs_mw": 162.3
+    },
+    "2026-10-08": {
+      "changed": 92,
+      "added": 0,
+      "mean_mw": 117.4,
+      "mean_abs_mw": 117.4,
+      "max_abs_mw": 267.6
+    },
+    "2026-10-09": {
+      "changed": 63,
+      "added": 0,
+      "mean_mw": 108.0,
+      "mean_abs_mw": 108.7,
+      "max_abs_mw": 267.1
+    }
+  }
+}
