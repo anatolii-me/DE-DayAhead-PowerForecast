@@ -1,0 +1,67 @@
+{
+  "issue_day": "2026-12-29",
+  "forecast_day": "2026-12-30",
+  "started_at_utc": "2026-12-29 05:07:06.215509+00:00",
+  "retry_minutes": 15,
+  "cutoff_local": "11:30 Europe/Berlin",
+  "attempts": [
+    {
+      "source": "ECMWF midnight run",
+      "at_utc": "2026-12-29 05:10:25.161071+00:00",
+      "outcome": "ValueError"
+    }
+  ],
+  "completed_at_utc": "2026-12-29 05:10:26.833686+00:00",
+  "simulation": false,
+  "source_events": [
+    {
+      "source": "capacity",
+      "day": "2026-12-29",
+      "status": "ReadTimeout"
+    },
+    {
+      "source": "generation",
+      "day": "2026-12-22",
+      "status": "received 96/96"
+    },
+    {
+      "source": "generation",
+      "day": "2026-12-23",
+      "status": "received 96/96"
+    },
+    {
+      "source": "generation",
+      "day": "2026-12-24",
+      "status": "received 96/96"
+    },
+    {
+      "source": "generation",
+      "day": "2026-12-25",
+      "status": "received 96/96"
+    },
+    {
+      "source": "generation",
+      "day": "2026-12-26",
+      "status": "received 96/96"
+    },
+    {
+      "source": "generation",
+      "day": "2026-12-27",
+      "status": "received 76/96"
+    },
+    {
+      "source": "generation",
+      "day": "2026-12-28",
+      "status": "NoMatchingDataError"
+    }
+  ],
+  "result": "weather_unavailable",
+  "fit_mode": null,
+  "training_data_status": "ENTSO-E generation incomplete",
+  "model_fitted_at_utc": "2026-12-27 06:37:16.260827+00:00",
+  "training_start_utc": "2025-12-26 23:00:00+00:00",
+  "training_end_exclusive_utc": "2026-12-26 23:00:00+00:00",
+  "train_rows": 35040,
+  "dropped_train_days": [],
+  "failure_reason": "The current ECMWF midnight run is unavailable; retry within the morning window."
+}
