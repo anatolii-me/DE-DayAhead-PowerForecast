@@ -1,5 +1,5 @@
 source,day,status
-capacity,2026-12-29,ConnectionError
+capacity,2026-12-29,ReadTimeout
 generation,2026-12-22,received 96/96
 generation,2026-12-23,received 96/96
 generation,2026-12-24,received 96/96
