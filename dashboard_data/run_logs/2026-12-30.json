@@ -1,22 +1,22 @@
 {
   "issue_day": "2026-12-30",
   "forecast_day": "2026-12-31",
-  "started_at_utc": "2026-12-30 07:03:23.271096+00:00",
+  "started_at_utc": "2026-12-30 07:34:10.372875+00:00",
   "retry_minutes": 15,
   "cutoff_local": "11:30 Europe/Berlin",
   "attempts": [
     {
       "source": "ECMWF midnight run",
-      "at_utc": "2026-12-30 07:06:55.989883+00:00",
+      "at_utc": "2026-12-30 07:37:49.510031+00:00",
       "outcome": "complete"
     },
     {
       "source": "ENTSO-E display actuals",
-      "at_utc": "2026-12-30 07:06:57.954847+00:00",
+      "at_utc": "2026-12-30 07:37:51.914367+00:00",
       "outcome": "NoMatchingDataError"
     }
   ],
-  "completed_at_utc": "2026-12-30 07:07:13.154128+00:00",
+  "completed_at_utc": "2026-12-30 07:38:04.959092+00:00",
   "simulation": false,
   "source_events": [
     {
