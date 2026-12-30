@@ -1,0 +1,27 @@
+{
+  "model": "load",
+  "accepted_at_utc": "2026-12-30 05:06:39.055154+00:00",
+  "days": {
+    "2026-12-26": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": -34.0,
+      "mean_abs_mw": 34.8,
+      "max_abs_mw": 66.9
+    },
+    "2026-12-27": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": -28.4,
+      "mean_abs_mw": 29.6,
+      "max_abs_mw": 80.4
+    },
+    "2026-12-28": {
+      "changed": 95,
+      "added": 0,
+      "mean_mw": 437.7,
+      "mean_abs_mw": 449.2,
+      "max_abs_mw": 1272.7
+    }
+  }
+}
