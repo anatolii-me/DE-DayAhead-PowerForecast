@@ -1,7 +1,7 @@
 {
   "issue_day": "2026-12-31",
   "forecast_day": "2027-01-01",
-  "started_at_utc": "2026-12-31 05:07:12.791713+00:00",
+  "started_at_utc": "2026-12-31 05:34:01.719257+00:00",
   "simulation": false,
   "result": "weather_unavailable",
   "fit_mode": null,
@@ -48,5 +48,5 @@
       "status": "OpenMeteoRequestsError"
     }
   ],
-  "completed_at_utc": "2026-12-31 05:09:50.381966+00:00"
+  "completed_at_utc": "2026-12-31 05:36:35.957772+00:00"
 }
