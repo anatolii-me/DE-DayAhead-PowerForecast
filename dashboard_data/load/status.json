@@ -3,12 +3,12 @@
   "simulation": false,
   "issue_day": "2026-12-31",
   "forecast_day": "2027-01-01",
-  "forecast_status": "weather_unavailable",
-  "fit_mode": null,
-  "fitted_at_utc": null,
-  "model_age_days": null,
+  "forecast_status": "issued",
+  "fit_mode": "fresh",
+  "fitted_at_utc": "2026-12-31 06:05:43.681755+00:00",
+  "model_age_days": 0,
   "training_data_status": "complete",
-  "latest_actual_utc": "2026-12-30 22:45:00+00:00",
-  "last_updated_utc": "2026-12-31 05:36:35.957772+00:00",
-  "failure_reason": "Weather features for 2027-01-01 are incomplete."
+  "latest_actual_utc": "2026-12-31 03:15:00+00:00",
+  "last_updated_utc": "2026-12-31 06:06:00.534740+00:00",
+  "failure_reason": null
 }
