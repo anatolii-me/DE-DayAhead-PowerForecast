@@ -1,22 +1,22 @@
 {
   "issue_day": "2027-01-01",
   "forecast_day": "2027-01-02",
-  "started_at_utc": "2027-01-01 09:03:10.804180+00:00",
+  "started_at_utc": "2027-01-01 09:33:57.158388+00:00",
   "retry_minutes": 15,
   "cutoff_local": "11:30 Europe/Berlin",
   "attempts": [
     {
       "source": "ECMWF midnight run",
-      "at_utc": "2027-01-01 09:06:04.313718+00:00",
+      "at_utc": "2027-01-01 09:36:49.111020+00:00",
       "outcome": "complete"
     },
     {
       "source": "ENTSO-E display actuals",
-      "at_utc": "2027-01-01 09:06:07.200132+00:00",
+      "at_utc": "2027-01-01 09:36:51.765667+00:00",
       "outcome": "NoMatchingDataError"
     }
   ],
-  "completed_at_utc": "2027-01-01 09:06:25.527515+00:00",
+  "completed_at_utc": "2027-01-01 09:37:05.670773+00:00",
   "simulation": false,
   "source_events": [
     {
