@@ -1,23 +1,28 @@
 {
   "issue_day": "2027-01-01",
   "forecast_day": "2027-01-02",
-  "started_at_utc": "2027-01-01 05:34:01.815034+00:00",
+  "started_at_utc": "2027-01-01 06:03:20.130784+00:00",
   "retry_minutes": 15,
   "cutoff_local": "11:30 Europe/Berlin",
   "attempts": [
     {
       "source": "ECMWF midnight run",
-      "at_utc": "2027-01-01 05:36:51.886610+00:00",
-      "outcome": "ValueError"
+      "at_utc": "2027-01-01 06:06:09.773981+00:00",
+      "outcome": "complete"
+    },
+    {
+      "source": "ENTSO-E display actuals",
+      "at_utc": "2027-01-01 06:06:11.536746+00:00",
+      "outcome": "HTTPError"
     }
   ],
-  "completed_at_utc": "2027-01-01 05:36:53.549841+00:00",
+  "completed_at_utc": "2027-01-01 06:06:17.069270+00:00",
   "simulation": false,
   "source_events": [
     {
       "source": "capacity",
       "day": "2027-01-01",
-      "status": "updated"
+      "status": "ReadTimeout"
     },
     {
       "source": "generation",
@@ -32,7 +37,7 @@
     {
       "source": "generation",
       "day": "2026-12-27",
-      "status": "received 76/96"
+      "status": "HTTPError"
     },
     {
       "source": "generation",
@@ -47,21 +52,16 @@
     {
       "source": "generation",
       "day": "2026-12-30",
-      "status": "NoMatchingDataError"
-    },
-    {
-      "source": "generation",
-      "day": "2026-12-31",
       "status": "paused after repeated errors; retry next run"
     }
   ],
-  "result": "weather_unavailable",
-  "fit_mode": null,
+  "result": "issued",
+  "fit_mode": "reused",
   "training_data_status": "ENTSO-E generation incomplete",
   "model_fitted_at_utc": "2026-12-27 06:37:16.260827+00:00",
   "training_start_utc": "2025-12-26 23:00:00+00:00",
   "training_end_exclusive_utc": "2026-12-26 23:00:00+00:00",
   "train_rows": 35040,
   "dropped_train_days": [],
-  "failure_reason": "The current ECMWF midnight run is unavailable; retry within the morning window."
+  "failure_reason": null
 }
