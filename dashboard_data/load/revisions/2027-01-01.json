@@ -1,0 +1,13 @@
+{
+  "model": "load",
+  "accepted_at_utc": "2027-01-01 05:06:41.427593+00:00",
+  "days": {
+    "2026-12-30": {
+      "changed": 94,
+      "added": 0,
+      "mean_mw": 196.3,
+      "mean_abs_mw": 210.4,
+      "max_abs_mw": 867.5
+    }
+  }
+}
