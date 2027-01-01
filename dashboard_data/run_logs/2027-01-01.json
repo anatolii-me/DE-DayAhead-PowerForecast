@@ -1,23 +1,23 @@
 {
   "issue_day": "2027-01-01",
   "forecast_day": "2027-01-02",
-  "started_at_utc": "2027-01-01 05:06:49.698988+00:00",
+  "started_at_utc": "2027-01-01 05:34:01.815034+00:00",
   "retry_minutes": 15,
   "cutoff_local": "11:30 Europe/Berlin",
   "attempts": [
     {
       "source": "ECMWF midnight run",
-      "at_utc": "2027-01-01 05:09:56.199249+00:00",
+      "at_utc": "2027-01-01 05:36:51.886610+00:00",
       "outcome": "ValueError"
     }
   ],
-  "completed_at_utc": "2027-01-01 05:09:57.455264+00:00",
+  "completed_at_utc": "2027-01-01 05:36:53.549841+00:00",
   "simulation": false,
   "source_events": [
     {
       "source": "capacity",
       "day": "2027-01-01",
-      "status": "ReadTimeout"
+      "status": "updated"
     },
     {
       "source": "generation",
@@ -47,7 +47,7 @@
     {
       "source": "generation",
       "day": "2026-12-30",
-      "status": "ReadTimeout"
+      "status": "NoMatchingDataError"
     },
     {
       "source": "generation",
