@@ -1,17 +1,17 @@
 {
   "issue_day": "2027-01-02",
   "forecast_day": "2027-01-03",
-  "started_at_utc": "2027-01-02 05:06:37.114364+00:00",
+  "started_at_utc": "2027-01-02 05:34:02.083985+00:00",
   "retry_minutes": 15,
   "cutoff_local": "11:30 Europe/Berlin",
   "attempts": [
     {
       "source": "ECMWF midnight run",
-      "at_utc": "2027-01-02 05:08:47.830693+00:00",
+      "at_utc": "2027-01-02 05:36:16.265714+00:00",
       "outcome": "ValueError"
     }
   ],
-  "completed_at_utc": "2027-01-02 05:08:48.787529+00:00",
+  "completed_at_utc": "2027-01-02 05:36:17.508096+00:00",
   "simulation": false,
   "source_events": [
     {
