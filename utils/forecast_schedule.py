@@ -37,7 +37,10 @@ def is_complete(public: Path, now: datetime.datetime) -> bool:
     status = _read(public / "status.json")
     recovery = _read(public / "run_logs" / f"{today}_recovery.json")
     return (status.get("forecast_day") == target and status.get("forecast_status") == "issued"
-            and status.get("fit_mode") == "fresh" and (public / "issued" / f"{target}.parquet").exists()
+            and status.get("fit_mode") == "fresh"
+            # A model fitted without D-2 is refitted if D-2 arrives before the cutoff.
+            and status.get("training_data_status", "complete") == "complete"
+            and (public / "issued" / f"{target}.parquet").exists()
             and recovery.get("result") in ("issued_live", "reconstructed"))
 
 
@@ -58,6 +61,8 @@ def report(public: Path, now: datetime.datetime) -> str | None:
         return f"No daily forecast in {public} by cutoff; inspect source status and attempt logs."
     if status.get("fit_mode") != "fresh":
         print(f"::warning::{public}: forecast uses the saved model; today's refit did not complete.")
+    elif status.get("training_data_status", "complete") != "complete":
+        print(f"::warning::{public}: today's model was fitted without D-2 ({status['training_data_status']}).")
     return None
 
 

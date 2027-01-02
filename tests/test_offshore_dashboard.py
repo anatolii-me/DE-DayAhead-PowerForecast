@@ -289,8 +289,26 @@ class OffshoreDashboardTests(unittest.TestCase):
         restricted, _, restricted_end, _ = training_rows(with_future, day, ["feature"])
         pd.testing.assert_frame_equal(restricted, train)
         self.assertEqual(restricted_end, actual_end)
-        dataset.loc[index[-1], "row_complete"] = False
-        with self.assertRaises(DashboardDataError):
+
+    def test_training_drops_missing_days_and_needs_a_minimum(self) -> None:
+        day = pd.Timestamp("2027-01-03")
+        index = pd.date_range("2026-01-02", "2027-01-02", freq="15min", inclusive="left",
+                              tz="Europe/Berlin").tz_convert("UTC")
+        local = index.tz_convert("Europe/Berlin").tz_localize(None)
+        dataset = pd.DataFrame({"row_complete": True, "capacity_factor": 0.4, "feature": 1.0}, index=index)
+        # A partial day and five missing days up to D-2, as in the 2026 TenneT gap.
+        gap = local >= pd.Timestamp("2026-12-27 18:45")
+        dataset.loc[gap, ["row_complete", "capacity_factor"]] = [False, np.nan]
+        train, start, end, dropped = training_rows(dataset, day, ["feature"])
+        self.assertEqual(dropped, [str(d.date()) for d in pd.date_range("2026-12-27", "2027-01-01")])
+        self.assertEqual(len(train), int((local < pd.Timestamp("2026-12-27")).sum()))
+        self.assertEqual((start, end), (index[0], index[-1] + pd.Timedelta(minutes=15)))
+        # 180 complete days are enough, 179 are not.
+        dataset["row_complete"] = local < pd.Timestamp("2026-01-02") + pd.DateOffset(days=180)
+        dataset["capacity_factor"] = 0.4
+        self.assertEqual(len(training_rows(dataset, day, ["feature"])[3]), 185)
+        dataset["row_complete"] = local < pd.Timestamp("2026-01-02") + pd.DateOffset(days=179)
+        with self.assertRaisesRegex(DashboardDataError, "only 179 complete days"):
             training_rows(dataset, day, ["feature"])
 
 

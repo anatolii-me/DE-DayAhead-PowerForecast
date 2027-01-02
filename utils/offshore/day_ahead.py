@@ -48,6 +48,11 @@ def current_weather(project_root: Path, run_day: pd.Timestamp, features: list[st
     return weather
 
 
+# Fewer complete days than this point to a damaged cache rather than to late
+# publications: the last saved model is then safer than a new fit.
+MIN_TRAIN_DAYS = 180
+
+
 def _selection_hash(selection: dict) -> str:
     identity = {key: selection[key] for key in ("best_by_model", "fit_protocol", "deployment_seed")}
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
@@ -71,7 +76,7 @@ def _save_model(model, metadata: dict, directory: Path) -> None:
 
 def fit_model_snapshot(project_root: Path, dataset: pd.DataFrame,
                        target_day: pd.Timestamp, selection: dict, *, clock=None):
-    """Fit and persist the latest complete 365-day training window."""
+    """Fit and persist a model on the complete days of the latest 365-day window."""
     from utils.offshore.final_evaluation import build_model, make_training_weights
 
     features = selection["fit_protocol"]["features"]
@@ -94,14 +99,18 @@ def fit_model_snapshot(project_root: Path, dataset: pd.DataFrame,
 
 def training_rows(
     dataset: pd.DataFrame, target_day: pd.Timestamp, features: list[str],
-    max_missing_days: int = 3,
+    min_train_days: int = MIN_TRAIN_DAYS,
 ) -> tuple[pd.DataFrame, pd.Timestamp, pd.Timestamp, list[str]]:
-    """Reproduce notebook 6's 365-local-day training grid, ending at D-2 23:45."""
+    """Complete local days among the 365 that end at D-2 23:45.
+
+    Days without a complete weather run or complete actuals, D-2 included, are
+    dropped as a whole and listed. The window itself never moves further back.
+    """
     day = pd.Timestamp(target_day).normalize()
     if day.tzinfo is not None:
         day = day.tz_convert(BERLIN_TIMEZONE).tz_localize(None)
-    if not 0 <= max_missing_days < 365:
-        raise ValueError("max_missing_days must be in [0, 364]")
+    if not 1 <= min_train_days <= 365:
+        raise ValueError("min_train_days must be in [1, 365]")
     cutoff = (day - pd.DateOffset(days=1)).tz_localize(BERLIN_TIMEZONE)
     start = cutoff - pd.DateOffset(days=365)
     grid = pd.date_range(start, cutoff, freq="15min", inclusive="left").tz_convert("UTC")
@@ -110,17 +119,11 @@ def training_rows(
         raise DashboardDataError("The training dataset lacks notebook-6 coverage or target columns.")
     local_dates = grid.tz_convert(BERLIN_TIMEZONE).tz_localize(None).normalize()
     complete = train.row_complete.fillna(False).astype(bool).groupby(local_dates).all()
-    last_training_day = day - pd.DateOffset(days=2)
-    if not bool(complete.loc[last_training_day]):
-        raise DashboardDataError(
-            f"Training data for D-2 ({last_training_day.date()}) are incomplete. "
-            "Refresh notebook-6 sources before issuing tomorrow's forecast."
-        )
     dropped = [str(date.date()) for date in complete.index[~complete]]
-    if len(dropped) > max_missing_days:
+    if int(complete.sum()) < min_train_days:
         raise DashboardDataError(
-            f"The 365-day training window has {len(dropped)} incomplete days; "
-            f"at most {max_missing_days} are allowed."
+            f"The 365-day training window has only {int(complete.sum())} complete days; "
+            f"at least {min_train_days} are required."
         )
     missing_features = set(features).difference(train.columns)
     if missing_features:

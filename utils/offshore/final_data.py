@@ -201,7 +201,9 @@ def refresh_sources(root, end_day=None, update=True, revision_days=7, max_reques
     requests_used = 0
     failures = 0
     client = None
-    for day in days:
+    # Newest first: an unpublished older period must not pause the refresh before
+    # D-2. utils.integrity requests the older gaps again once a day.
+    for day in reversed(days):
         existing = generation.reindex(grid(day)).gen_wind_off_act
         complete = np.isfinite(existing).all() and existing.ge(0).all()
         refresh = revision_days > 0 and day >= end_day - pd.Timedelta(days=revision_days - 1)

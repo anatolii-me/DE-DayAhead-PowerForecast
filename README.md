@@ -26,7 +26,7 @@ The offshore model predicts **capacity factor** (generation divided by installed
 - **Weather:** hourly ECMWF IFS forecasts from the Open-Meteo Single Runs API, at 14 North Sea and Baltic Sea points for offshore and 20 land points across Germany for load. For delivery day D, only the **00:00 UTC run of D−1** is used, so the model sees exactly what was available before the auction.
 - **Targets and capacity:** actual generation and load come from ENTSO-E (`DE_LU`). Monthly installed offshore capacity comes from Energy-Charts. Actuals are never used as inputs for the interval being predicted.
 - **15-minute features:** hourly weather is interpolated to the 15-minute grid within a single forecast run and location. Wind direction is converted to vector components first; wind-power proxies and turbine operating flags are calculated afterwards.
-- **Training:** for each delivery day D the model is refitted on the preceding 365 days, ending with D−2. All experiments use chronological splits.
+- **Training:** for each delivery day D the model is refitted on the preceding 365 days, ending with D−2. All experiments use chronological splits. If offshore weather runs or actuals are missing, those days are left out and the offshore model is still refitted daily on the remaining ones (at least 180; otherwise the last saved model is reused).
 
 ENTSO-E's own generation forecasts are not used as inputs: historical downloads may contain revised versions that were not available before the auction.
 

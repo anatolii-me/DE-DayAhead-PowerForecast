@@ -292,6 +292,8 @@ def run(root: Path, *, update: bool = True, clock=None, simulation: bool = False
             if (previous.get("forecast_day") == str(target_day.date())
                     and previous.get("forecast_status") == "issued"
                     and previous.get("fit_mode") == "fresh"
+                    # A fit without D-2 is repeated: D-2 may still arrive today.
+                    and previous.get("training_data_status", "complete") == "complete"
                     and (public / "issued" / f"{target_day.date()}.parquet").exists()):
                 print("Fresh forecast already published; no changes.")
                 return
@@ -337,13 +339,14 @@ def run(root: Path, *, update: bool = True, clock=None, simulation: bool = False
     if not events.empty:
         events.drop(columns=["detail"], errors="ignore").to_csv(public / "source_events.csv", index=False)
     if update:
+        # Missing history shortens the training window; it never stops the refit
+        # unless too few complete days are left.
         training_issue = None
-        if bool(latest.row_complete):
-            try:
-                training_rows(dataset, target_day, features)
-            except DashboardDataError as exc:
-                training_issue = str(exc)
-        mode = "fresh" if bool(latest.row_complete) and training_issue is None else "reused"
+        try:
+            training_rows(dataset, target_day, features)
+        except DashboardDataError as exc:
+            training_issue = str(exc)
+        mode = "fresh" if training_issue is None else "reused"
         forecast_state = "issued"
         failure_reason = None
         forward = None

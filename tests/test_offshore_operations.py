@@ -10,7 +10,8 @@ import pandas as pd
 from utils.offshore.daily import (
     run, refresh_scored_actuals, recover_current_day, refresh_display_actuals, with_published_generation,
 )
-from utils.offshore.final_data import grid
+from utils.forecast_schedule import is_due
+from utils.offshore.final_data import grid, refresh_sources
 from utils.offshore.simulation import prepare
 from utils.offshore.day_ahead import capacity_for_targets
 from utils.offshore.dashboard import DashboardDataError
@@ -143,6 +144,61 @@ class OperationsTests(unittest.TestCase):
             with patch("utils.offshore.daily.refresh_sources") as refresh:
                 run(root, clock=lambda: pd.Timestamp("2026-11-10 06:00Z"))
             refresh.assert_not_called()
+
+    def test_fit_without_d_minus_2_is_repeated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            public = Path(tmp) / "dashboard_data"
+            (public / "issued").mkdir(parents=True)
+            (public / "run_logs").mkdir()
+            (public / "issued/2026-11-11.parquet").write_bytes(b"fixture")
+            (public / "frozen_selection.json").write_text("{}")
+            (public / "run_logs/2026-11-10_recovery.json").write_text(json.dumps({"result": "issued_live"}))
+            now = pd.Timestamp("2026-11-10 06:00Z")
+            for state, due in (("ENTSO-E generation incomplete", True), ("complete", False)):
+                (public / "status.json").write_text(json.dumps({"forecast_day": "2026-11-11",
+                    "forecast_status": "issued", "fit_mode": "fresh", "training_data_status": state}))
+                self.assertEqual(is_due(public, now.to_pydatetime()), due)
+                # Reading the (absent) training data proves that the run goes on.
+                if due:
+                    with self.assertRaises(FileNotFoundError):
+                        run(Path(tmp), clock=lambda: now)
+                else:
+                    run(Path(tmp), clock=lambda: now)
+
+    def test_old_gap_does_not_block_the_newest_day(self):
+        end = pd.Timestamp("2026-07-10")
+        missing = set(pd.date_range("2026-06-30", "2026-07-05"))
+        asked = []
+
+        class Client:
+            def __init__(self, **kwargs):
+                pass
+
+            def query_generation(self, area, start, end, psr_type):
+                day = start.tz_localize(None)
+                asked.append(day)
+                if day in missing:
+                    raise ValueError("No matching data")
+                return pd.Series(1000.0, index=grid(day))
+
+        with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", {"ENTSOE_API_KEY": "test"}), \
+             patch("entsoe.EntsoePandasClient", Client), patch("utils.offshore.final_data.time.sleep"), \
+             patch("utils.get_installed_capacity.get_installed_power", side_effect=TimeoutError), \
+             patch("utils.offshore.final_data.fetch_weather_with_fallback", side_effect=ValueError("none")):
+            root = Path(tmp)
+            raw, cache = root / "data/raw_data/offshore", root / "dashboard_data/source_cache"
+            raw.mkdir(parents=True)
+            cache.mkdir(parents=True)
+            pd.DataFrame({"datetime_run_utc": pd.to_datetime(["2026-01-01"], utc=True)}).to_parquet(
+                raw / "offshore_ECMWF_singleruns_only_test.parquet")
+            pd.DataFrame({"gen_wind_off_act": [1.0]}, index=pd.DatetimeIndex(["2026-01-01"], tz="UTC")).to_parquet(
+                cache / "generation.parquet")
+            pd.DataFrame({"dt_utc": [pd.Timestamp("2026-07-01", tz="UTC")], "offshore_capacity": [9.0]}).to_parquet(
+                cache / "capacity.parquet")
+            refresh_sources(root, end_day=end)
+            stored = pd.read_parquet(cache / "generation.parquet")
+        self.assertEqual(asked[0], end)
+        self.assertTrue(stored.gen_wind_off_act.reindex(grid(end)).eq(1000.0).all())
 
     def test_capacity_limit_remains_62_days(self):
         capacity = pd.DataFrame({"dt_utc": [pd.Timestamp("2026-09-01", tz="UTC")],
