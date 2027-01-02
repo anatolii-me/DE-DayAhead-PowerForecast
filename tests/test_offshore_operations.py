@@ -1,4 +1,5 @@
 """Scheduler guards and developer sandbox isolation without external APIs."""
+import datetime
 import json
 from pathlib import Path
 import tempfile
@@ -6,11 +7,13 @@ import unittest
 from unittest.mock import patch, Mock
 
 import pandas as pd
+from entsoe.exceptions import NoMatchingDataError
 
+from utils.forecast_schedule import is_due
 from utils.offshore.daily import (
     run, refresh_scored_actuals, recover_current_day, refresh_display_actuals, with_published_generation,
 )
-from utils.offshore.final_data import grid
+from utils.offshore.final_data import grid, refresh_sources
 from utils.offshore.simulation import prepare
 from utils.offshore.day_ahead import capacity_for_targets
 from utils.offshore.dashboard import DashboardDataError
@@ -143,6 +146,52 @@ class OperationsTests(unittest.TestCase):
             with patch("utils.offshore.daily.refresh_sources") as refresh:
                 run(root, clock=lambda: pd.Timestamp("2026-11-10 06:00Z"))
             refresh.assert_not_called()
+
+    def test_missing_d2_keeps_the_scheduler_retrying(self):
+        now = datetime.datetime(2026, 11, 10, 6, tzinfo=datetime.timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp:
+            public = Path(tmp)
+            (public / "issued").mkdir()
+            (public / "run_logs").mkdir()
+            (public / "issued/2026-11-11.parquet").write_bytes(b"fixture")
+            (public / "run_logs/2026-11-10_recovery.json").write_text(json.dumps({"result": "issued_live"}))
+            status = {"forecast_day": "2026-11-11", "forecast_status": "issued", "fit_mode": "fresh"}
+            for d2, due in ((None, False), (True, False), (False, True)):
+                value = status if d2 is None else {**status, "d2_complete": d2}
+                (public / "status.json").write_text(json.dumps(value))
+                self.assertEqual(is_due(public, now), due)
+
+    def test_unpublished_days_do_not_stop_newer_requests(self):
+        asked = []
+
+        class Client:
+            def __init__(self, **kwargs):
+                pass
+
+            def query_generation(self, zone, start, end, psr_type):
+                asked.append(str(start.date()))
+                if "2026-06-14" <= asked[-1] <= "2026-06-17":
+                    raise NoMatchingDataError
+                return pd.Series(5000.0, index=pd.date_range(start, end, freq="15min", inclusive="left"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "dashboard_data/source_cache"
+            cache.mkdir(parents=True)
+            pd.DataFrame({"gen_wind_off_act": 1000.0}, index=grid("2026-06-12")).to_parquet(cache / "generation.parquet")
+            pd.DataFrame({"dt_utc": [pd.Timestamp("2026-06-01", tz="UTC")],
+                          "offshore_capacity": [10.0]}).to_parquet(cache / "capacity.parquet")
+            # No weather files exist: the run stops after the generation stage.
+            with patch.dict("os.environ", {"ENTSOE_API_KEY": "test-placeholder"}), \
+                 patch("entsoe.EntsoePandasClient", Client), \
+                 patch("utils.offshore.final_data.time.sleep"), \
+                 patch("utils.get_installed_capacity.get_installed_power", side_effect=TimeoutError), \
+                 self.assertRaisesRegex(ValueError, "concatenate"):
+                refresh_sources(Path(tmp), end_day="2026-06-19")
+            saved = pd.read_parquet(cache / "generation.parquet")
+        self.assertEqual(asked[0], "2026-06-19")
+        self.assertEqual(asked[-1], "2026-06-13")
+        self.assertEqual(len(saved.reindex(grid("2026-06-19")).dropna()), 96)
+        self.assertTrue(saved.reindex(grid("2026-06-15")).isna().all().all())
 
     def test_capacity_limit_remains_62_days(self):
         capacity = pd.DataFrame({"dt_utc": [pd.Timestamp("2026-09-01", tz="UTC")],

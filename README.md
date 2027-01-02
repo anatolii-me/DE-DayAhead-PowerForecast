@@ -92,6 +92,10 @@ The code lives in `utils/offshore/` (`daily`, `day_ahead`, `dashboard`, `simulat
 python -m utils.offshore.daily
 ```
 
+- The model is refitted every day on the available days of the 365-day window ending with D−2. Days without published generation or a complete weather run are dropped, and the window is not extended backwards.
+- If D−2 itself is missing, the pipeline still refits and retries until 11:30 in case D−2 is published. With fewer than 180 complete days the last saved model is reused.
+- Published forecasts are never recalculated when missing data arrive later.
+
 ### Load model
 
 `utils/load/` runs the model selected in notebook 4 (XGBoost HPO trial 43; parameters and feature order in `dashboard_data/load/frozen_selection.json`). It follows the same schedule as offshore: one fit per day D on the 365 days ending with D−2, using the 00:00 UTC run of D−1 on the 20-point land grid.

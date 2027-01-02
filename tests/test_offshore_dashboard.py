@@ -289,9 +289,20 @@ class OffshoreDashboardTests(unittest.TestCase):
         restricted, _, restricted_end, _ = training_rows(with_future, day, ["feature"])
         pd.testing.assert_frame_equal(restricted, train)
         self.assertEqual(restricted_end, actual_end)
-        dataset.loc[index[-1], "row_complete"] = False
+        # Missing days, D-2 included, shorten the training set but keep the window.
+        gap = pd.date_range("2026-10-09", "2026-10-14")
+        local = index.tz_convert("Europe/Berlin").tz_localize(None)
+        dataset.loc[local.normalize().isin(gap) & (local.hour >= 19), "row_complete"] = False
+        shorter, gap_start, gap_end, dropped = training_rows(dataset, day, ["feature"])
+        self.assertEqual(dropped, [str(date.date()) for date in gap])
+        self.assertEqual((gap_start, gap_end), (actual_start, actual_end))
+        self.assertEqual(len(shorter), len(index) - 6 * 96)
+        self.assertEqual(shorter.index[-1].tz_convert("Europe/Berlin").strftime("%Y-%m-%d %H:%M"),
+                         "2026-10-08 23:45")
+        # A badly damaged history falls back to the saved model.
+        training_rows(dataset, day, ["feature"], min_complete_days=359)
         with self.assertRaises(DashboardDataError):
-            training_rows(dataset, day, ["feature"])
+            training_rows(dataset, day, ["feature"], min_complete_days=360)
 
 
 if __name__ == "__main__":

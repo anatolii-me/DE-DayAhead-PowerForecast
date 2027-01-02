@@ -201,7 +201,8 @@ def refresh_sources(root, end_day=None, update=True, revision_days=7, max_reques
     requests_used = 0
     failures = 0
     client = None
-    for day in days:
+    # Newest first: repeated errors on older days must not stop the run before D-2.
+    for day in reversed(days):
         existing = generation.reindex(grid(day)).gen_wind_off_act
         complete = np.isfinite(existing).all() and existing.ge(0).all()
         refresh = revision_days > 0 and day >= end_day - pd.Timedelta(days=revision_days - 1)
@@ -215,6 +216,7 @@ def refresh_sources(root, end_day=None, update=True, revision_days=7, max_reques
         requests_used += 1
         try:
             from entsoe import EntsoePandasClient
+            from entsoe.exceptions import NoMatchingDataError
             key = os.getenv('ENTSOE_API_KEY')
             if not key:
                 events.append(dict(source='generation', day=str(day.date()), status='missing API key'))
@@ -222,8 +224,16 @@ def refresh_sources(root, end_day=None, update=True, revision_days=7, max_reques
             if client is None:
                 client = EntsoePandasClient(api_key=key, timeout=30, retry_count=2, retry_delay=2)
             start = day.tz_localize(TZ)
-            fresh = client.query_generation('DE_LU', start=start,
-                end=(day + pd.DateOffset(days=1)).tz_localize(TZ), psr_type='B18')
+            try:
+                fresh = client.query_generation('DE_LU', start=start,
+                    end=(day + pd.DateOffset(days=1)).tz_localize(TZ), psr_type='B18')
+            except NoMatchingDataError as exc:
+                # The API answered: this day is not published. It is not an
+                # outage, so newer days must still be requested.
+                failures = 0
+                events.append(dict(source='generation', day=str(day.date()), status=type(exc).__name__))
+                time.sleep(0.3)
+                continue
             if isinstance(fresh, pd.DataFrame):
                 matches = [c for c in fresh.columns if 'Actual Aggregated' in str(c)]
                 if not matches:

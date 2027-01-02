@@ -292,6 +292,7 @@ def run(root: Path, *, update: bool = True, clock=None, simulation: bool = False
             if (previous.get("forecast_day") == str(target_day.date())
                     and previous.get("forecast_status") == "issued"
                     and previous.get("fit_mode") == "fresh"
+                    and previous.get("d2_complete", True)
                     and (public / "issued" / f"{target_day.date()}.parquet").exists()):
                 print("Fresh forecast already published; no changes.")
                 return
@@ -312,7 +313,6 @@ def run(root: Path, *, update: bool = True, clock=None, simulation: bool = False
     )
     features = selection["fit_protocol"]["features"]
     current_run = None
-    generation_ready = _generation_complete(generation, end_day)
     if update:
         # One bounded attempt per invocation. The scheduler supplies retries,
         # including retries of capacity and historical feature gaps.
@@ -337,13 +337,15 @@ def run(root: Path, *, update: bool = True, clock=None, simulation: bool = False
     if not events.empty:
         events.drop(columns=["detail"], errors="ignore").to_csv(public / "source_events.csv", index=False)
     if update:
+        # Missing days only shorten the training set. If D-2 is among them, the
+        # scheduler keeps retrying until the cutoff, because it may still arrive.
         training_issue = None
-        if bool(latest.row_complete):
-            try:
-                training_rows(dataset, target_day, features)
-            except DashboardDataError as exc:
-                training_issue = str(exc)
-        mode = "fresh" if bool(latest.row_complete) and training_issue is None else "reused"
+        dropped_days = []
+        try:
+            dropped_days = training_rows(dataset, target_day, features)[3]
+        except DashboardDataError as exc:
+            training_issue = str(exc)
+        mode = "fresh" if training_issue is None else "reused"
         forecast_state = "issued"
         failure_reason = None
         forward = None
@@ -386,8 +388,9 @@ def run(root: Path, *, update: bool = True, clock=None, simulation: bool = False
             "model_age_days": int(forward.model_age_days.iloc[0]) if forward is not None else None,
             "training_data_status": (
                 training_issue if training_issue is not None else
-                "complete" if bool(latest.row_complete) else
-                "ENTSO-E generation incomplete" if not generation_ready else f"D-2 incomplete: {latest.reason}"),
+                "complete" if not dropped_days else
+                f"{len(dropped_days)} of 365 days unavailable: {', '.join(dropped_days)}"),
+            "d2_complete": bool(latest.row_complete),
             "failure_reason": failure_reason,
         }
         _write_json(public / "status.json", status)
